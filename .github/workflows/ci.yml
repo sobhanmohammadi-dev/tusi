@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches: ["master", "v0.*"]
+  pull_request:
+    branches: ["master"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  version-policy:
+    name: Version policy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check version is below 1.0.0 and matches the lockfile
+        run: bash scripts/check-version.sh
+
+  test:
+    name: Format, lint, test, docs (Rust ${{ matrix.rust }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        rust: [stable, "1.85"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: ${{ matrix.rust }}
+          components: rustfmt, clippy
+      - name: Format check
+        run: cargo fmt --all --check
+      - name: Clippy
+        run: cargo clippy --all-targets --all-features -- -D warnings
+      - name: Tests
+        run: cargo test --all-targets
+      - name: Doc tests
+        run: cargo test --doc
+      - name: Build documentation
+        env:
+          RUSTDOCFLAGS: -D warnings
+          RUSTFLAGS: ""
+        run: cargo doc --no-deps --all-features
+      - name: Build examples
+        run: cargo build --examples --all-features
+
+  package:
+    name: Package check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify package contents
+        run: cargo package --allow-dirty --no-verify

@@ -1,2 +1,16 @@
+# Build output
 /target
+**/*.rs.bk
+
+# Development tools
 /.idea
+.vscode/
+*.swp
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Local archives that are large and reproducible
+/archives/benchmarks/**/raw/*.tmp
