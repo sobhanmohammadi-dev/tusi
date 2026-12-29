@@ -6,15 +6,15 @@ later versions.
 
 ## Layer model
 
-| Layer | Name | Scope | Status v0.1.0 |
+| Layer | Name | Scope | Status v0.2.0 |
 | --- | --- | --- | --- |
-| 1 | Rust foundation | Traits, generics, error model, foundational interfaces | Implemented |
-| 2 | Numeric and memory infrastructure | Number representations, precision, allocation, SIMD, serialization | Planned |
-| 3 | Core mathematical types | Scalars, vectors, matrices, sets, functions, tensors | Planned |
-| 4 | Computational engines | Exact arithmetic, numerical computation, symbolic engine, automatic differentiation, verification | Planned |
-| 5 | Mathematical structures | Groups, rings, fields, spaces, morphisms, relations | Partially: trait vocabulary in Layer 1 |
-| 6 | Mathematical domains | Algebra, analysis, geometry, number theory, topology, logic | Planned |
-| 7 | Advanced mathematical systems | Optimization, differential equations, statistics, tensors | Planned |
+| 1 | Rust foundation | Traits, generics, error model, foundational interfaces | Implemented (v0.1.0) |
+| 2 | Numeric and memory infrastructure | Number representations, precision, allocation, SIMD, serialization | Planned for v0.3.0 |
+| 3 | Core mathematical types | Scalars, vectors, matrices, sets, functions, tensors | Partial: `Rational`, `Complex`, static `Vector` and `Matrix` (v0.2.0); sets, functions, tensors planned |
+| 4 | Computational engines | Exact arithmetic, numerical computation, symbolic engine, automatic differentiation, verification | Partial: exact `Rational` and `Complex<Rational>` arithmetic (v0.2.0); numeric and symbolic engines planned |
+| 5 | Mathematical structures | Groups, rings, fields, spaces, morphisms, relations | Partial: trait vocabulary in Layer 1; other structures planned |
+| 6 | Mathematical domains | Algebra, analysis, geometry, number theory, topology, logic | Planned for v0.5.0 |
+| 7 | Advanced mathematical systems | Optimization, differential equations, statistics, tensors | Planned for v0.6.0 |
 | 8 | Application ecosystem | Scientific computing, engineering, AI, simulation, integrations | Planned |
 
 ## Dependency rules
@@ -29,16 +29,21 @@ later versions.
    its own crate when the workspace is introduced (see ADR-0002).
 5. Dependencies must be acyclic.
 
-## Crate dependency graph (v0.1.0)
+## Module dependency graph (v0.2.0)
 
 ```text
 tusi
 ├── biography   (about_tusi, no internal dependencies)
 ├── error       (MathError, no internal dependencies)
-└── foundation  (algebraic traits, depends on error)
+├── foundation  (algebraic traits, depends on error)
+├── number      (Rational, Complex<T>; depends on foundation and error)
+└── linear      (Vector<T,N>, Matrix<T,R,C>; depends on foundation)
 ```
 
-All public items are re-exported at the crate root.
+All public items are re-exported at the crate root. The crate is still one
+package; a workspace split follows ADR-0002 when a real boundary appears.
+The numeric and symbolic engines of later stages will move to separate
+crates.
 
 ## Planned crate dependency graph (later releases)
 
@@ -68,5 +73,10 @@ rewriting code will also enforce resource limits.
 - `src/biography.rs`: `about_tusi` and the embedded biography.
 - `src/foundation.rs`: trait hierarchy and its contracts.
 - `src/error.rs`: `MathError`.
+- `src/number/rational.rs`: `Rational`.
+- `src/number/complex.rs`: `Complex<T>`.
+- `src/linear/mod.rs`: `Vector<T, N>` and `Matrix<T, R, C>`.
 
-Design details: [`docs/design/mathematical-foundation.md`](../design/mathematical-foundation.md).
+Design details: [`docs/design/mathematical-foundation.md`](../design/mathematical-foundation.md),
+[`docs/design/number-types.md`](../design/number-types.md), and
+[`docs/design/linear-algebra.md`](../design/linear-algebra.md).
