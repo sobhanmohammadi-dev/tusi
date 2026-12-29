@@ -1,0 +1,157 @@
+{
+  "release": "v0.3.1",
+  "version": "0.3.1",
+  "date": "2026-12-29",
+  "stage": "Stage 3 - Computational Infrastructure (complete)",
+  "branch": "v0.3.1",
+  "base": "master a4c482d5fa431f419b76fcaa9750657eb1fa6df7 (merge of pull request #3 for v0.3.0)",
+  "tag": "v0.3.1",
+  "release_commit": "annotated tag v0.3.1; run: git rev-parse refs/tags/v0.3.1^{commit}",
+  "environment": {
+    "os": "Linux x86_64 (cloud VM)",
+    "cpu_model": "unknown (not exposed by the VM)",
+    "cpu_count": 2,
+    "memory_total": "4 GiB",
+    "rustc": "1.101.0 (4fe83d837 2026-12-22)",
+    "cargo": "1.101.0 (6b5fa4792 2026-12-16)",
+    "profile": "dev for tests and docs; bench (release) for benchmarks",
+    "runtime_dependencies": "none",
+    "dev_dependencies": "proptest =1.6.0 for tests; num-rational =0.4.2 and nalgebra =0.33.2 for the external benchmark comparison only"
+  },
+  "checks": [
+    {
+      "name": "format",
+      "command": "cargo fmt --all --check",
+      "exit_code": 0,
+      "result": "pass"
+    },
+    {
+      "name": "version_policy",
+      "command": "bash scripts/check-version.sh v0.3.1",
+      "exit_code": 0,
+      "result": "pass: tusi 0.3.1 (< 1.0.0)"
+    },
+    {
+      "name": "clippy",
+      "command": "cargo clippy --all-targets --all-features -- -D warnings",
+      "exit_code": 0,
+      "result": "pass, no warnings"
+    },
+    {
+      "name": "tests",
+      "command": "cargo test",
+      "exit_code": 0,
+      "result": "pass",
+      "counts": {
+        "tests/about_tusi.rs": 4,
+        "tests/backend.rs": 4,
+        "tests/bignum.rs": 16,
+        "tests/dynamic_linear.rs": 6,
+        "tests/foundation.rs": 6,
+        "tests/linear.rs": 10,
+        "tests/number.rs": 12,
+        "tests/numeric.rs": 13,
+        "tests/properties.rs": 10,
+        "integration_total": 81,
+        "doc_tests": 113,
+        "failed": 0
+      }
+    },
+    {
+      "name": "documentation",
+      "command": "RUSTDOCFLAGS=\"-D warnings\" cargo doc --no-deps",
+      "exit_code": 0,
+      "result": "pass, no warnings"
+    },
+    {
+      "name": "example",
+      "command": "cargo run --quiet --example stage3_complete",
+      "exit_code": 0,
+      "result": "prints big quotient, big rational sum, interval error bound, and backend matrix-vector result"
+    },
+    {
+      "name": "benchmarks",
+      "command": "5 runs each of cargo bench --bench baseline and cargo bench --bench comparison",
+      "exit_code": 0,
+      "result": "pass, five-run raw data, environment, and report archived",
+      "files": [
+        "archives/benchmarks/v0.3.1-baseline-run1.txt",
+        "archives/benchmarks/v0.3.1-baseline-run2.txt",
+        "archives/benchmarks/v0.3.1-baseline-run3.txt",
+        "archives/benchmarks/v0.3.1-baseline-run4.txt",
+        "archives/benchmarks/v0.3.1-baseline-run5.txt",
+        "archives/benchmarks/v0.3.1-comparison-run1.txt",
+        "archives/benchmarks/v0.3.1-comparison-run2.txt",
+        "archives/benchmarks/v0.3.1-comparison-run3.txt",
+        "archives/benchmarks/v0.3.1-comparison-run4.txt",
+        "archives/benchmarks/v0.3.1-comparison-run5.txt",
+        "archives/benchmarks/v0.3.1-environment.json",
+        "archives/benchmarks/v0.3.1-benchmark-report.md"
+      ]
+    }
+  ],
+  "benchmark_summary_median_ns_per_op": {
+    "rational::add": 110.3,
+    "rational::mul": 101.6,
+    "rational::div": 82.8,
+    "dmatrix8x8::mul": 61469.0,
+    "bigint::add": 96.8,
+    "bigint::mul": 95.0,
+    "bigint::div": 5147.8,
+    "bigrational::add": 16144.0,
+    "bigrational::mul": 21348.3,
+    "dmatrix8x8_sparse::mul_dense": 61079.3,
+    "dmatrix8x8_sparse::mul_skipzero": 19614.4,
+    "rational::add_tusi": 111.4,
+    "rational::add_num_rational": 122.5,
+    "rational::mul_tusi": 99.5,
+    "rational::mul_num_rational": 146.1,
+    "rational::div_tusi": 81.2,
+    "rational::div_num_rational": 157.9,
+    "matrix4x4::mul_tusi": 7218.8,
+    "matrix4x4::mul_nalgebra": 19366.4,
+    "matrix8x8::mul_tusi": 68352.5,
+    "matrix8x8::mul_nalgebra": 199617.5,
+    "note": "Median of 5 process runs on a shared 2-vCPU VM. Wide spread remains; no CPU frequency control. Not a general performance claim."
+  },
+  "sparse_experiment": {
+    "shape": "8x8 dynamic matrix over Rational",
+    "nonzeros_in_left_operand": 18,
+    "dense_loop_median_ns_per_op": 61079.3,
+    "zero_skip_median_ns_per_op": 19614.4,
+    "relative_reduction": "about 68% lower on this input",
+    "correctness": "zero-skipping result asserted equal to DMatrix::try_mul before timing",
+    "decision": "experiment recorded; DMatrix::try_mul unchanged as default"
+  },
+  "external_libraries_compared": {
+    "num-rational": "0.4.2 (Ratio<i128>, std, no default features)",
+    "nalgebra": "0.33.2 (std, no default features, static matrices over Ratio<i128>)",
+    "scope": "equivalent exact rational inputs; benchmark-only dev-dependencies"
+  },
+  "stage_3_remaining": [],
+  "stage_3_status": {
+    "floating_point": "done (v0.3.0)",
+    "interval_arithmetic": "done (v0.3.0)",
+    "precision_policies": "done (v0.3.0)",
+    "error_reporting": "done (v0.3.1 ErrorBound)",
+    "arbitrary_precision": "done (v0.3.1 BigInt and BigRational)",
+    "cpu_execution": "done (v0.3.1 CpuBackend<T> and ScalarBackend)",
+    "simd_gpu_parallel": "remaining Stage 7 roadmap; trait boundary exists, no implementation claimed",
+    "reproducibility": "done (v0.3.1 five-run samples with median and spread)"
+  },
+  "known_limitations": [
+    "BigInt and BigRational are Clone, not Copy; current linear types require Copy scalars.",
+    "BigInt division uses bitwise shift-subtract; no Knuth division or Karatsuba multiplication.",
+    "No configured maximum bit length or resource limit for BigInt; allocation failure panics.",
+    "ErrorBound tracks absolute error only.",
+    "ScalarBackend is portable scalar code, not SIMD or parallel.",
+    "Interval outward rounding is one-step conservative.",
+    "Benchmarks are on a shared VM with wide spread; external comparison is not a general performance claim.",
+    "GitHub Actions workflows were not run in this session. The same checks passed locally."
+  ],
+  "remote": {
+    "branch_pushed": "verified after push; see final report",
+    "tag_pushed": "see final report",
+    "pull_request": "opened into master from v0.3.1"
+  }
+}

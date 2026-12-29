@@ -2,8 +2,8 @@
 
 use proptest::prelude::*;
 
-use tusi::numeric::Interval;
-use tusi::{DMatrix, DVector, Rational, Zero};
+use tusi::numeric::{ErrorBound, Interval};
+use tusi::{BigInt, BigRational, DMatrix, DVector, Rational, Zero};
 
 fn rational_strategy() -> impl Strategy<Value = Rational> {
     (-1000_i128..=1000, 1_i128..=100)
@@ -14,6 +14,26 @@ fn interval_strategy(lo: f64, hi: f64) -> impl Strategy<Value = Interval> {
     (lo..hi, lo..hi).prop_map(|(a, b)| {
         let (a, b) = if a <= b { (a, b) } else { (b, a) };
         Interval::new(a, b).expect("valid interval")
+    })
+}
+
+fn bigint_strategy() -> impl Strategy<Value = BigInt> {
+    (any::<bool>(), prop::collection::vec(0..=9_u8, 1..=45)).prop_map(|(negative, digits)| {
+        let mut text = String::new();
+        if negative {
+            text.push('-');
+        }
+        for digit in digits {
+            text.push((b'0' + digit) as char);
+        }
+        text.parse().expect("valid decimal digits")
+    })
+}
+
+fn bigrational_strategy() -> impl Strategy<Value = BigRational> {
+    (bigint_strategy(), bigint_strategy()).prop_map(|(num, den)| {
+        let den = if den.is_zero() { BigInt::ONE } else { den };
+        BigRational::new(num, den).expect("nonzero denominator")
     })
 }
 
@@ -128,6 +148,64 @@ proptest! {
             let diff = sum.try_sub(&b).unwrap();
             prop_assert_eq!(diff, a);
         }
+    }
+
+    #[test]
+    fn bigint_ring_and_euclidean_division(
+        a in bigint_strategy(),
+        b in bigint_strategy(),
+        c in bigint_strategy(),
+    ) {
+        prop_assert_eq!(a.clone() + b.clone(), b.clone() + a.clone());
+        prop_assert_eq!(
+            (a.clone() + b.clone()) + c.clone(),
+            a.clone() + (b.clone() + c.clone())
+        );
+        prop_assert_eq!(
+            a.clone() * (b.clone() + c.clone()),
+            a.clone() * b.clone() + a.clone() * c.clone()
+        );
+        prop_assert_eq!((a.clone() - b.clone()) + b.clone(), a.clone());
+        if !b.is_zero() {
+            let q = a.checked_div(&b).unwrap();
+            let r = a.checked_rem(&b).unwrap();
+            prop_assert_eq!(q * b.clone() + r.clone(), a);
+            prop_assert!(r.abs() < b.abs());
+        }
+    }
+
+    #[test]
+    fn bigrational_field_laws(
+        a in bigrational_strategy(),
+        b in bigrational_strategy(),
+        c in bigrational_strategy(),
+    ) {
+        prop_assert_eq!(a.clone() + b.clone(), b.clone() + a.clone());
+        prop_assert_eq!(a.clone() * b.clone(), b.clone() * a.clone());
+        prop_assert_eq!(
+            (a.clone() + b.clone()) + c.clone(),
+            a.clone() + (b.clone() + c.clone())
+        );
+        prop_assert_eq!(
+            a.clone() * (b.clone() + c.clone()),
+            a.clone() * b.clone() + a.clone() * c
+        );
+        prop_assert_eq!(a.clone() + (-a.clone()), BigRational::ZERO);
+        if !b.is_zero() {
+            let q = a.checked_div(&b).unwrap();
+            prop_assert_eq!(q * b, a);
+        }
+    }
+
+    #[test]
+    fn error_bound_contains_its_approximation(
+        exact in -1e6_f64..1e6,
+        delta in -1e3_f64..1e3,
+        margin in 0.0_f64..1e3,
+    ) {
+        let approx = exact + delta;
+        let bound = ErrorBound::new((approx - exact).abs() + margin).unwrap();
+        prop_assert!(bound.contains(approx, exact));
     }
 }
 

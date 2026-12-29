@@ -1,0 +1,30 @@
+    Finished `bench` profile [optimized] target(s) in 0.16s
+     Running benches/baseline.rs (target/release/build/tusi/c3174c09532ea7ba/out/baseline-c3174c09532ea7ba)
+tusi v0.3.1 baseline benchmark
+profile: release
+
+rational::new                              200000 iterations        12623915 ns total        63.1 ns/op  checksum=""
+rational::add                              200000 iterations        24199943 ns total       121.0 ns/op  checksum=""
+rational::mul                              200000 iterations        19356862 ns total        96.8 ns/op  checksum=""
+rational::div                              200000 iterations        16761504 ns total        83.8 ns/op  checksum=""
+complex::mul                               100000 iterations        46933678 ns total       469.3 ns/op  checksum=""
+complex::div                               100000 iterations        87315831 ns total       873.2 ns/op  checksum=""
+matrix4x4::mul                               5000 iterations        47995952 ns total      9599.2 ns/op  checksum=""
+matrix8x8::mul                                500 iterations        28819671 ns total     57639.3 ns/op  checksum=""
+vector16::dot                              100000 iterations       226752258 ns total      2267.5 ns/op  checksum=Rational { num: 149600000, den: 3 }
+matrix2x2::determinant                     200000 iterations        47945477 ns total       239.7 ns/op  checksum=Rational { num: -7600000, den: 1 }
+matrix3x3::determinant                     100000 iterations        96887976 ns total       968.9 ns/op  checksum=Rational { num: 0, den: 1 }
+float::add                                 500000 iterations          683790 ns total         1.4 ns/op  checksum=""
+float::mul                                 500000 iterations          514832 ns total         1.0 ns/op  checksum=""
+float::div                                 500000 iterations          910699 ns total         1.8 ns/op  checksum=""
+interval::add                              200000 iterations         1302779 ns total         6.5 ns/op  checksum=""
+interval::mul                              200000 iterations         1946113 ns total         9.7 ns/op  checksum=""
+interval::div                              200000 iterations         2963213 ns total        14.8 ns/op  checksum=""
+dmatrix8x8::mul                               500 iterations        30093826 ns total     60187.7 ns/op  checksum=""
+bigint::add                                 50000 iterations         5644824 ns total       112.9 ns/op  checksum=0
+bigint::mul                                  5000 iterations          547503 ns total       109.5 ns/op  checksum=0
+bigint::div                                   500 iterations         2473227 ns total      4946.5 ns/op  checksum=0
+bigrational::add                             2000 iterations        33524330 ns total     16762.2 ns/op  checksum=0
+bigrational::mul                             2000 iterations        47011545 ns total     23505.8 ns/op  checksum=0
+dmatrix8x8_sparse::mul_dense                 2000 iterations       118717736 ns total     59358.9 ns/op  checksum=0
+dmatrix8x8_sparse::mul_skipzero              2000 iterations        39228786 ns total     19614.4 ns/op  checksum=0

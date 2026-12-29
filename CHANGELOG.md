@@ -9,6 +9,59 @@ version at or above `1.0.0` is permitted during development.
 
 No unreleased changes.
 
+## [0.3.1] - 2026-12-29
+
+Stage 3 completion. Adds arbitrary-precision integers and rationals, a
+numerical error bound, a CPU backend trait layer, repeated benchmark sampling
+with external comparisons, and the Stage 4 symbolic-engine design.
+
+### Added
+
+- `tusi::BigInt`: arbitrary-precision signed integer stored inline for
+  `i128` values and in base-`2^32` limbs otherwise. Supports `from_i128`,
+  `to_i128`, `TryFrom` to `i128`, `abs`, `signum`, `checked_div`,
+  `checked_rem`, `gcd`, `pow`, decimal `FromStr`/`Display`, operators, ordering,
+  `Ring`, and `ExactScalar`.
+- `tusi::BigRational`: canonical exact rational over `BigInt` with `new`,
+  `from_integer`, `from_big_integer`, `numerator`, `denominator`,
+  `is_integer`, `reciprocal`, `checked_div`, `From<Rational>`,
+  `TryFrom<BigRational> for Rational`, `Field`, and `ExactScalar`.
+- `tusi::numeric::ErrorBound`: conservative absolute error bound with
+  `new`, `absolute`, `from_interval`, `checked_add`, `checked_mul_scalar`,
+  `contains`, `Display`, and `Default`.
+- `tusi::backend::CpuBackend<T>` and `ScalarBackend`: CPU backend trait layer
+  for `dot`, `vector_add`, `matrix_multiply`, and `matrix_vector`, with
+  shape errors as `MathError::Domain`.
+- Design and ADR records: `docs/design/stage3-completion.md`,
+  `docs/design/symbolic-engine.md`, ADR-0008, and ADR-0009.
+- Tests: `tests/bignum.rs` (16), `tests/backend.rs` (4), two `ErrorBound`
+  tests in `tests/numeric.rs`, and three new property tests in
+  `tests/properties.rs`.
+- Benchmark cases for `BigInt`, `BigRational`, and sparse-zero matrix
+  multiplication; `benches/comparison.rs` compares with `num-rational 0.4.2`
+  and `nalgebra 0.33.2` (dev-dependencies only).
+- Five-run benchmark raw data, environment record, and
+  `archives/benchmarks/v0.3.1-benchmark-report.md`.
+- Example `examples/stage3_complete.rs`; release notes and archive.
+
+### Changed
+
+- Package version is now `0.3.1`.
+- `lib.rs` re-exports `BigInt`, `BigRational`, `ParseBigIntError`,
+  `ErrorBound`, `CpuBackend`, and `ScalarBackend`.
+- README, roadmap, architecture overview, and citation metadata describe the
+  completed Stage 3 and the next Stage 4 symbolic engine.
+
+### Benchmarks and limits
+
+- Benchmark reports now use median, minimum, maximum, and spread over five
+  runs instead of one run. External comparison and the sparse-zero experiment
+  are recorded in `archives/benchmarks/v0.3.1-benchmark-report.md`.
+- `BigInt`/`BigRational` are `Clone`, not `Copy`, so the current linear types
+  (bounded by `Copy`) do not accept them as scalars yet.
+- `BigInt` division uses simple bitwise shift-subtract; no resource limit is
+  imposed on integer size.
+
 ## [0.3.0] - 2026-12-29
 
 Stage 3: Computational Infrastructure, partial release. Adds the approximate
@@ -156,7 +209,8 @@ The first development release. This release is the project foundation
 - `f64` does not implement `Field` or `ExactScalar`. Exact and approximate
   arithmetic stay separate.
 
-[Unreleased]: https://github.com/sobhanmohammadi-dev/tusi/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/sobhanmohammadi-dev/tusi/compare/v0.3.1...HEAD
+[0.3.1]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.3.1
 [0.3.0]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.3.0
 [0.2.0]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.2.0
 [0.1.0]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.1.0

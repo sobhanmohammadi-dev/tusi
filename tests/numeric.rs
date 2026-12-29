@@ -1,7 +1,7 @@
 //! Conformance tests for the numeric infrastructure: Float, Interval, and
 //! PrecisionPolicy.
 
-use tusi::numeric::{Float, Interval, PrecisionPolicy, next_down, next_up};
+use tusi::numeric::{ErrorBound, Float, Interval, PrecisionPolicy, next_down, next_up};
 use tusi::{ApproximateScalar, MathError};
 
 fn f(x: f64) -> Float {
@@ -244,4 +244,64 @@ fn precision_policy_validation_and_comparison() {
     let exact = PrecisionPolicy::new(0.0, 0.0).unwrap();
     assert!(exact.approx_eq(1.0, 1.0));
     assert!(!exact.approx_eq(1.0, next_up(1.0)));
+}
+
+#[test]
+fn error_bound_validation_and_interval_conversion() {
+    assert_eq!(ErrorBound::default(), ErrorBound::ZERO);
+    assert!(ErrorBound::ZERO.is_zero());
+    assert_eq!(ErrorBound::new(0.0).unwrap(), ErrorBound::ZERO);
+    assert_eq!(ErrorBound::new(-0.0).unwrap(), ErrorBound::ZERO);
+    assert_eq!(ErrorBound::new(0.5).unwrap().absolute(), 0.5);
+    for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, -0.1] {
+        assert!(matches!(
+            ErrorBound::new(bad),
+            Err(MathError::Domain { .. })
+        ));
+    }
+
+    let point = Interval::from_point(2.0).unwrap();
+    assert_eq!(ErrorBound::from_interval(point).unwrap(), ErrorBound::ZERO);
+    let interval = Interval::new(1.0, 4.0).unwrap();
+    let bound = ErrorBound::from_interval(interval).unwrap();
+    assert!(bound.absolute() >= 3.0);
+    let wide = Interval::new(-f64::MAX, f64::MAX).unwrap();
+    assert_eq!(ErrorBound::from_interval(wide), Err(MathError::Overflow));
+    assert_eq!(ErrorBound::new(0.5).unwrap().to_string(), "error <= 0.5");
+}
+
+#[test]
+fn error_bound_propagation_and_containment() {
+    let a = ErrorBound::new(0.25).unwrap();
+    let b = ErrorBound::new(0.5).unwrap();
+    let sum = a.checked_add(b).unwrap();
+    assert!(sum.absolute() >= 0.75);
+    assert_eq!(
+        ErrorBound::ZERO.checked_add(ErrorBound::ZERO).unwrap(),
+        ErrorBound::ZERO
+    );
+    let huge = ErrorBound::new(f64::MAX).unwrap();
+    assert_eq!(huge.checked_add(huge), Err(MathError::Overflow));
+
+    let scaled = a.checked_mul_scalar(-2.0).unwrap();
+    assert!(scaled.absolute() >= 0.5);
+    assert_eq!(a.checked_mul_scalar(0.0).unwrap(), ErrorBound::ZERO);
+    assert_eq!(
+        ErrorBound::ZERO.checked_mul_scalar(f64::MAX).unwrap(),
+        ErrorBound::ZERO
+    );
+    assert!(matches!(
+        a.checked_mul_scalar(f64::INFINITY),
+        Err(MathError::Domain { .. })
+    ));
+    assert_eq!(huge.checked_mul_scalar(2.0), Err(MathError::Overflow));
+
+    let bound = ErrorBound::new(0.01).unwrap();
+    assert!(bound.contains(1.0, 1.0));
+    assert!(bound.contains(1.005, 1.0));
+    assert!(!bound.contains(1.02, 1.0));
+    assert!(!bound.contains(f64::NAN, 1.0));
+    assert!(!bound.contains(f64::INFINITY, f64::INFINITY));
+    assert!(ErrorBound::ZERO.contains(0.0, -0.0));
+    assert!(!ErrorBound::ZERO.contains(1.0, next_up(1.0)));
 }

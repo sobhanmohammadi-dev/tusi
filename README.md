@@ -11,11 +11,11 @@ geometric device now called the Tusi couple, and directed the Maragha
 Observatory. Tusi the library follows the same priorities: precision,
 breadth, and careful reasoning.
 
-> **Status:** early development, version **0.3.0**. The project stays in the
-> `0.x.y` series. This release contains Stages 1 and 2 and the core of
-> Stage 3. See the [roadmap](docs/roadmap.md) for the remaining stages.
+> **Status:** early development, version **0.3.1**. The project stays in the
+> `0.x.y` series. This release completes Stage 1, Stage 2, and Stage 3. See
+> the [roadmap](docs/roadmap.md) for Stage 4 and later stages.
 
-## Features in v0.3.0
+## Features in v0.3.1
 
 | Area | Status | Notes |
 | --- | --- | --- |
@@ -31,9 +31,12 @@ breadth, and careful reasoning.
 | `Float` | Implemented (v0.3.0) | Finite IEEE 754 binary64 with checked operations |
 | `Interval` | Implemented (v0.3.0) | Closed interval with outward rounding |
 | `PrecisionPolicy` | Implemented (v0.3.0) | Validated relative and absolute tolerances |
-| `proptest` property tests | Implemented (v0.3.0) | Dev-dependency only; 7 properties |
-| Arbitrary-precision integers | Not yet | Remaining Stage 3 item |
-| Symbolic engine | Planned for v0.4.0 | Stage 4 of the project plan |
+| `BigInt` | Implemented (v0.3.1) | Arbitrary-precision signed integer; no overflow |
+| `BigRational` | Implemented (v0.3.1) | Exact rational over `BigInt`; `Field`; checked conversion to `Rational` |
+| `ErrorBound` | Implemented (v0.3.1) | Conservative absolute error bound for reporting |
+| `CpuBackend<T>`, `ScalarBackend` | Implemented (v0.3.1) | CPU backend trait layer and portable scalar reference |
+| `proptest` property tests | Implemented (v0.3.0, extended v0.3.1) | Dev-dependency only; 10 properties |
+| Symbolic engine | Planned for v0.4.0 | Stage 4 of the project plan; design recorded |
 
 ## Installation
 
@@ -46,7 +49,8 @@ tusi = "0.3"
 
 For local development, clone the repository and build with Rust 1.85 or newer.
 The crate has no third-party runtime dependencies. `proptest` 1.6.0 is a
-dev-dependency for tests only.
+dev-dependency for tests only. `num-rational` 0.4.2 and `nalgebra` 0.33.2 are
+dev-dependencies for the external benchmark comparison only.
 
 ## Quick start
 
@@ -170,6 +174,52 @@ assert_eq!(
 cargo run --example stage3
 ```
 
+## Arbitrary precision, error bounds, and backend layer
+
+`BigInt` represents signed integers of any size and never overflows.
+`BigRational` is an exact rational over `BigInt` and implements `Field`.
+Conversion to and from the fixed-width `Rational` is explicit and checked.
+
+```rust
+use tusi::{BigInt, BigRational};
+
+let big: BigInt = "123456789012345678901234567890".parse().unwrap();
+let quotient = big.checked_div(&BigInt::from(7)).unwrap();
+assert!(!quotient.is_zero());
+
+let a = BigRational::new(BigInt::from(1), BigInt::from(3)).unwrap();
+let b = BigRational::new(BigInt::from(1), BigInt::from(6)).unwrap();
+assert_eq!(a + b, BigRational::new(BigInt::from(1), BigInt::from(2)).unwrap());
+```
+
+`ErrorBound` reports a conservative absolute error bound, and can be built
+from an interval or combined with upward rounding:
+
+```rust
+use tusi::numeric::{ErrorBound, Interval};
+
+let bound = ErrorBound::from_interval(Interval::new(1.0, 2.0).unwrap()).unwrap();
+assert!(bound.contains(1.5, 1.4));
+assert!(ErrorBound::new(0.25).unwrap().checked_add(ErrorBound::new(0.5).unwrap()).unwrap().absolute() >= 0.75);
+```
+
+`CpuBackend<T>` is the CPU execution trait layer for later SIMD and parallel
+backends. `ScalarBackend` is the portable reference implementation:
+
+```rust
+use tusi::{CpuBackend, DMatrix, DVector, Rational, ScalarBackend};
+
+let i = Rational::from_integer;
+let a = DMatrix::from_row_major(2, 2, vec![i(1), i(2), i(3), i(4)]).unwrap();
+let v = DVector::from_vec(vec![i(5), i(6)]);
+let w = ScalarBackend.matrix_vector(&a, &v).unwrap();
+assert_eq!(w.as_slice(), &[i(17), i(39)]);
+```
+
+```bash
+cargo run --example stage3_complete
+```
+
 ## Algebraic traits
 
 The traits are generic and do not depend on floating-point types. Arithmetic
@@ -202,23 +252,26 @@ requires_ring::<Wrapping<i64>>();
                      │                     │
         ┌────────────┴────────┐   ┌────────┴────────────────────┐
         │ number              │   │ linear                      │
-        │ Rational, Complex   │   │ Vector, Matrix, DVector,    │
-        │                     │   │ DMatrix                     │
+        │ Rational, Complex,  │   │ Vector, Matrix, DVector,    │
+        │ BigInt, BigRational │   │ DMatrix                     │
         └─────────────────────┘   └─────────────────────────────┘
                      │                     │
-        ┌────────────┴────────┐   ┌────────┴──────────────┐
-        │ numeric             │   │ foundation (traits) · │
-        │ Float, Interval,    │   │ error                 │
-        │ PrecisionPolicy     │   └───────────────────────┘
-        └─────────────────────┘
+        ┌────────────┴────────┐   ┌────────┴────────────────────┐
+        │ numeric             │   │ backend                     │
+        │ Float, Interval,    │   │ CpuBackend, ScalarBackend   │
+        │ PrecisionPolicy,    │   └─────────────────────────────┘
+        │ ErrorBound          │   ┌─────────────────────────────┐
+        └─────────────────────┘   │ foundation (traits) · error │
+                                  └─────────────────────────────┘
 ```
 
 Layers: Layer 1 traits are implemented. Layer 2 numeric infrastructure
-(`Float`, `Interval`, `PrecisionPolicy`) and Layer 3 core number types and
-static and dynamic vectors and matrices are implemented in v0.2.0–v0.3.0.
-Arbitrary-precision integers and the remaining Stage 3 items are next.
-Layers 4–8 are planned. The symbolic engine (Layer 4) will stand alone and
-will not depend on higher layers. Read
+(`Float`, `Interval`, `PrecisionPolicy`, `ErrorBound`) and Layer 3 core number
+types (including `BigInt` and `BigRational`) and static and dynamic vectors
+and matrices are implemented in v0.2.0–v0.3.1. The `CpuBackend` trait layer is
+the execution boundary for later SIMD and parallel backends. Stage 4 (the
+symbolic engine) is designed in `docs/design/symbolic-engine.md` and is next.
+Layers 5–8 are planned. Read
 [`docs/architecture/overview.md`](docs/architecture/overview.md).
 
 ## Documentation
@@ -228,15 +281,20 @@ will not depend on higher layers. Read
   [number types](docs/design/number-types.md),
   [linear algebra](docs/design/linear-algebra.md),
   [numeric infrastructure](docs/design/numeric-infrastructure.md),
-  [dynamic linear algebra](docs/design/dynamic-linear-algebra.md)
+  [dynamic linear algebra](docs/design/dynamic-linear-algebra.md),
+  [Stage 3 completion](docs/design/stage3-completion.md),
+  [symbolic engine (Stage 4)](docs/design/symbolic-engine.md)
 - [Architecture decision records](docs/adr/)
 - [Roadmap and stage status](docs/roadmap.md)
 - Release notes: [v0.1.0](docs/releases/v0.1.0.md),
   [v0.2.0](docs/releases/v0.2.0.md),
-  [v0.3.0](docs/releases/v0.3.0.md)
+  [v0.3.0](docs/releases/v0.3.0.md),
+  [v0.3.1](docs/releases/v0.3.1.md)
 - Benchmark archives under [`archives/benchmarks/`](archives/benchmarks/): the
-  v0.2.0 baseline and optimization, and the v0.3.0 baseline, after data,
-  environment, and [optimization report](archives/benchmarks/v0.3.0-optimization-report.md)
+  v0.2.0 baseline and optimization, the v0.3.0 baseline, after data,
+  environment, and optimization report, and the v0.3.1 five-run sampling,
+  external comparison, environment, and
+  [benchmark report](archives/benchmarks/v0.3.1-benchmark-report.md)
 - [History of Nasir al-Din al-Tusi](docs/history/nasir-al-din-al-tusi.md),
   [sources](docs/history/biography-sources.md), and
   [research notes](docs/history/research-notes.md)
@@ -251,18 +309,24 @@ cargo bench
 ```
 
 `benches/baseline.rs` measures rational arithmetic, complex arithmetic,
-static and dynamic matrix multiplication, vector dot products,
-determinants, float arithmetic, and interval arithmetic. It has no runtime
-dependency. All baseline and after-optimization data are in
-[`archives/benchmarks/`](archives/benchmarks/). The measurements are
-single-run results on a shared 2-vCPU cloud VM. They are indicative, not a
-statistical claim, and there is no external comparison yet.
+static and dynamic matrix multiplication, vector dot products, determinants,
+float and interval arithmetic, big integer and big rational arithmetic, and
+sparse matrix multiplication. It has no runtime dependency.
+`benches/comparison.rs` compares rational arithmetic with `num-rational` and
+static matrix multiplication with `nalgebra` on equivalent exact inputs; both
+are benchmark-only dev-dependencies.
 
-Measured v0.3.0 result of direct cross-cancellation in
-`Rational::checked_div`: `rational::div` 93.9 -> 78.1 ns/op (-17%),
-`dmatrix8x8::mul` 59779.7 -> 52827.0 ns/op (-12%). A matrix4x4 outlier
-(+34% on unchanged code in a single run) is recorded in the report and needs
-repeated samples before it can be called a regression.
+All data are in [`archives/benchmarks/`](archives/benchmarks/). v0.3.1 runs
+each benchmark binary five times and records median, minimum, maximum, and
+spread in [the benchmark report](archives/benchmarks/v0.3.1-benchmark-report.md).
+The measurements are on a shared 2-vCPU cloud VM with no frequency control;
+spread is still large for some cases. In that environment Tusi median
+rational arithmetic was faster than `num-rational` (add about 9%, mul about
+32%, div about 49%), and Tusi static matrix multiplication was faster than
+`nalgebra` over `Ratio<i128>` (4x4 about 63%, 8x8 about 66%). On a sparse
+8x8 input (18 nonzero entries), a zero-skipping loop was about 68% faster
+than the dense loop; it is recorded as an experiment and is not the default.
+The v0.3.0 single-run optimization record remains in the archive.
 
 ## Design principles
 
@@ -299,14 +363,14 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before you open a pull request.
 | **v0.1.0** | Stage 1 | Foundation, `about_tusi`, algebraic trait hierarchy, error model, governance files |
 | **v0.2.0** | Stage 2 | `Rational`, `Complex<T>`, static `Vector` and `Matrix`, baseline benchmarks, one optimization |
 | **v0.3.0** | Stage 3 (partial) | `Float`, `Interval`, `PrecisionPolicy`, dynamic `DVector` and `DMatrix`, `proptest` properties, one optimization |
-| v0.3.1 (planned) | Stage 3 (rest) | Arbitrary-precision integers, error-bound type, repeated benchmark samples, external comparison |
+| **v0.3.1** | Stage 3 (complete) | `BigInt`, `BigRational`, `ErrorBound`, `CpuBackend` layer, five-run benchmark sampling, external comparison, sparse experiment |
 | v0.4.0 | Stage 4 | Symbolic computation engine: expressions, parser, simplification, algebra, calculus, solvers |
 | v0.5.0 | Stage 5 | Mathematical domains: number theory, logic, graphs, geometry, analysis, probability |
 | v0.6.0 | Stages 6–7 | Advanced systems, CPU/SIMD/parallel backends, verification |
 | v0.7.0 | Stage 8 | Ecosystem and publication readiness |
 
 The next engineering task is recorded at the end of
-[`docs/releases/v0.3.0.md`](docs/releases/v0.3.0.md).
+[`docs/releases/v0.3.1.md`](docs/releases/v0.3.1.md).
 
 ## License
 
