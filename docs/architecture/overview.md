@@ -6,12 +6,12 @@ later versions.
 
 ## Layer model
 
-| Layer | Name | Scope | Status v0.2.0 |
+| Layer | Name | Scope | Status v0.3.0 |
 | --- | --- | --- | --- |
 | 1 | Rust foundation | Traits, generics, error model, foundational interfaces | Implemented (v0.1.0) |
-| 2 | Numeric and memory infrastructure | Number representations, precision, allocation, SIMD, serialization | Planned for v0.3.0 |
-| 3 | Core mathematical types | Scalars, vectors, matrices, sets, functions, tensors | Partial: `Rational`, `Complex`, static `Vector` and `Matrix` (v0.2.0); sets, functions, tensors planned |
-| 4 | Computational engines | Exact arithmetic, numerical computation, symbolic engine, automatic differentiation, verification | Partial: exact `Rational` and `Complex<Rational>` arithmetic (v0.2.0); numeric and symbolic engines planned |
+| 2 | Numeric and memory infrastructure | Number representations, precision, allocation, SIMD, serialization | Partial: `Float`, `Interval`, `PrecisionPolicy` (v0.3.0); arbitrary precision, serialization, SIMD planned |
+| 3 | Core mathematical types | Scalars, vectors, matrices, sets, functions, tensors | Partial: `Rational`, `Complex`, static and dynamic `Vector`/`Matrix` (v0.2.0–v0.3.0); sets, functions, tensors planned |
+| 4 | Computational engines | Exact arithmetic, numerical computation, symbolic engine, automatic differentiation, verification | Partial: exact arithmetic and checked float/interval arithmetic; symbolic engine and verification planned |
 | 5 | Mathematical structures | Groups, rings, fields, spaces, morphisms, relations | Partial: trait vocabulary in Layer 1; other structures planned |
 | 6 | Mathematical domains | Algebra, analysis, geometry, number theory, topology, logic | Planned for v0.5.0 |
 | 7 | Advanced mathematical systems | Optimization, differential equations, statistics, tensors | Planned for v0.6.0 |
@@ -29,7 +29,7 @@ later versions.
    its own crate when the workspace is introduced (see ADR-0002).
 5. Dependencies must be acyclic.
 
-## Module dependency graph (v0.2.0)
+## Module dependency graph (v0.3.0)
 
 ```text
 tusi
@@ -37,7 +37,8 @@ tusi
 ├── error       (MathError, no internal dependencies)
 ├── foundation  (algebraic traits, depends on error)
 ├── number      (Rational, Complex<T>; depends on foundation and error)
-└── linear      (Vector<T,N>, Matrix<T,R,C>; depends on foundation)
+├── numeric     (Float, Interval, PrecisionPolicy; depends on error)
+└── linear      (Vector, Matrix, DVector, DMatrix; depends on foundation)
 ```
 
 All public items are re-exported at the crate root. The crate is still one
@@ -76,6 +77,10 @@ rewriting code will also enforce resource limits.
 - `src/number/rational.rs`: `Rational`.
 - `src/number/complex.rs`: `Complex<T>`.
 - `src/linear/mod.rs`: `Vector<T, N>` and `Matrix<T, R, C>`.
+- `src/linear/dynamic.rs`: `DVector<T>` and `DMatrix<T>`.
+- `src/numeric/float.rs`: `Float`, `ParseFloatError`.
+- `src/numeric/interval.rs`: `Interval`, `next_up`, `next_down`.
+- `src/numeric/mod.rs`: `PrecisionPolicy`.
 
 Design details: [`docs/design/mathematical-foundation.md`](../design/mathematical-foundation.md),
 [`docs/design/number-types.md`](../design/number-types.md), and
