@@ -11,17 +11,17 @@
 //! - Foundational algebraic traits ([`Zero`], [`One`], [`Ring`], [`Field`],
 //!   and related traits) that separate exact from approximate arithmetic.
 //! - [`MathError`], the error type for mathematical operations.
-//! - Exact number types [`Rational`] and [`Complex`], and static linear
-//!   algebra [`Vector`] and [`Matrix`].
+//! - Exact number types [`Rational`], [`BigInt`], [`BigRational`], and
+//!   [`Complex`], and static linear algebra [`Vector`] and [`Matrix`].
 //! - Numeric infrastructure in [`numeric`]: [`Float`] (finite IEEE 754
 //!   binary64 with checked operations), [`Interval`] (closed interval with
-//!   outward rounding), and [`PrecisionPolicy`].
+//!   outward rounding), [`PrecisionPolicy`], and [`ErrorBound`].
 //! - Dynamic-size linear types [`DVector`] and [`DMatrix`] with checked
-//!   shapes.
+//!   shapes, and the CPU backend layer [`CpuBackend`] with its reference
+//!   implementation [`ScalarBackend`].
 //!
-//! Future releases add arbitrary-precision integers, a symbolic computation
-//! engine, and the later stages described in the roadmap. See
-//! `docs/roadmap.md`.
+//! Future releases add a symbolic computation engine and the later stages
+//! described in the roadmap. See `docs/roadmap.md`.
 //!
 //! # Quick start
 //!
@@ -53,6 +53,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+pub mod backend;
 mod biography;
 mod error;
 mod foundation;
@@ -60,6 +61,7 @@ pub mod linear;
 pub mod number;
 pub mod numeric;
 
+pub use backend::{CpuBackend, ScalarBackend};
 pub use biography::about_tusi;
 pub use error::MathError;
 pub use foundation::{
@@ -67,5 +69,5 @@ pub use foundation::{
     MultiplicativeMonoid, MultiplicativeSemigroup, One, Ring, Zero,
 };
 pub use linear::{DMatrix, DVector, Matrix, Vector};
-pub use number::{Complex, Rational};
-pub use numeric::{Float, Interval, PrecisionPolicy};
+pub use number::{BigInt, BigRational, Complex, ParseBigIntError, Rational};
+pub use numeric::{ErrorBound, Float, Interval, PrecisionPolicy};

@@ -7,6 +7,7 @@
 //! - [`Interval`]: a closed real interval with outward rounding, plus the
 //!   rounding helpers [`next_up`] and [`next_down`].
 //! - [`PrecisionPolicy`]: tolerances for approximate comparison.
+//! - [`ErrorBound`]: a conservative absolute error bound for reporting.
 //!
 //! # Numerical semantics
 //!
@@ -33,9 +34,11 @@
 //! assert!(sum.contains(0.3));
 //! ```
 
+mod error_bound;
 mod float;
 mod interval;
 
+pub use error_bound::ErrorBound;
 pub use float::{Float, ParseFloatError};
 pub use interval::{Interval, next_down, next_up};
 
