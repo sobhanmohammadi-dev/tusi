@@ -1,0 +1,23 @@
+   Compiling tusi v0.2.0 (/workspace/chats/99f07233a224006ac315247a)
+    Finished `bench` profile [optimized] target(s) in 0.59s
+     Running unittests src/lib.rs (target/release/build/tusi/a5d1e92d6bc3a912/out/tusi-a5d1e92d6bc3a912)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running benches/baseline.rs (target/release/build/tusi/817c85fe11a62113/out/baseline-817c85fe11a62113)
+tusi v0.2.0 baseline benchmark
+profile: release
+
+rational::new                              200000 iterations        12618884 ns total        63.1 ns/op  checksum=""
+rational::add                              200000 iterations        23595597 ns total       118.0 ns/op  checksum=""
+rational::mul                              200000 iterations        26552400 ns total       132.8 ns/op  checksum=""
+rational::div                              200000 iterations        23355655 ns total       116.8 ns/op  checksum=""
+complex::mul                               100000 iterations        59106761 ns total       591.1 ns/op  checksum=""
+complex::div                               100000 iterations       104288542 ns total      1042.9 ns/op  checksum=""
+matrix4x4::mul                               5000 iterations        38433150 ns total      7686.6 ns/op  checksum=""
+matrix8x8::mul                                500 iterations        35274497 ns total     70549.0 ns/op  checksum=""
+vector16::dot                              100000 iterations       230706814 ns total      2307.1 ns/op  checksum=Rational { num: 149600000, den: 3 }
+matrix2x2::determinant                     200000 iterations        46827999 ns total       234.1 ns/op  checksum=Rational { num: -7600000, den: 1 }
+matrix3x3::determinant                     100000 iterations        96612390 ns total       966.1 ns/op  checksum=Rational { num: 0, den: 1 }
