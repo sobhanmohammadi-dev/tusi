@@ -40,6 +40,10 @@
 //! assert_eq!(a.determinant(), i(5));
 //! ```
 
+mod dynamic;
+
+pub use dynamic::{DMatrix, DVector};
+
 use core::ops::{Add, Index, Mul, Neg, Sub};
 
 use crate::{One, Ring, Zero};
