@@ -6,12 +6,12 @@ later versions.
 
 ## Layer model
 
-| Layer | Name | Scope | Status v0.3.0 |
+| Layer | Name | Scope | Status v0.3.1 |
 | --- | --- | --- | --- |
 | 1 | Rust foundation | Traits, generics, error model, foundational interfaces | Implemented (v0.1.0) |
-| 2 | Numeric and memory infrastructure | Number representations, precision, allocation, SIMD, serialization | Partial: `Float`, `Interval`, `PrecisionPolicy` (v0.3.0); arbitrary precision, serialization, SIMD planned |
-| 3 | Core mathematical types | Scalars, vectors, matrices, sets, functions, tensors | Partial: `Rational`, `Complex`, static and dynamic `Vector`/`Matrix` (v0.2.0–v0.3.0); sets, functions, tensors planned |
-| 4 | Computational engines | Exact arithmetic, numerical computation, symbolic engine, automatic differentiation, verification | Partial: exact arithmetic and checked float/interval arithmetic; symbolic engine and verification planned |
+| 2 | Numeric and memory infrastructure | Number representations, precision, error bounds, allocation, SIMD, serialization | Partial: `Float`, `Interval`, `PrecisionPolicy`, `ErrorBound`, `BigInt`/`BigRational` (v0.3.0–v0.3.1); serialization, SIMD planned |
+| 3 | Core mathematical types | Scalars, vectors, matrices, sets, functions, tensors | Partial: `Rational`, `Complex`, `BigInt`, `BigRational`, static and dynamic `Vector`/`Matrix` (v0.2.0–v0.3.1); sets, functions, tensors planned |
+| 4 | Computational engines | Exact arithmetic, numerical computation, symbolic engine, automatic differentiation, verification | Partial: exact and arbitrary-precision arithmetic, checked float/interval arithmetic, error bounds, `CpuBackend` layer (v0.3.1); symbolic engine designed and next, verification planned |
 | 5 | Mathematical structures | Groups, rings, fields, spaces, morphisms, relations | Partial: trait vocabulary in Layer 1; other structures planned |
 | 6 | Mathematical domains | Algebra, analysis, geometry, number theory, topology, logic | Planned for v0.5.0 |
 | 7 | Advanced mathematical systems | Optimization, differential equations, statistics, tensors | Planned for v0.6.0 |
@@ -24,27 +24,30 @@ later versions.
 3. Exact and approximate arithmetic are separate concepts. `ExactScalar` and
    `ApproximateScalar` are distinct markers, and `f64` does not implement
    `Field`.
-4. The symbolic engine (Layer 4) has a clean public API and no dependency on
-   higher layers. It will be reusable by other applications and will move to
-   its own crate when the workspace is introduced (see ADR-0002).
+4. The symbolic engine (Layer 4, v0.4.0) has a clean public API and no
+   dependency on higher layers. It will be reusable by other applications and
+   will move to its own crate when the workspace is introduced (see ADR-0002).
+   Its design is `docs/design/symbolic-engine.md`.
 5. Dependencies must be acyclic.
+6. The library has no runtime dependencies. `proptest`, `num-rational`, and
+   `nalgebra` are dev-dependencies for tests and benchmarks only.
 
-## Module dependency graph (v0.3.0)
+## Module dependency graph (v0.3.1)
 
 ```text
 tusi
 ├── biography   (about_tusi, no internal dependencies)
 ├── error       (MathError, no internal dependencies)
 ├── foundation  (algebraic traits, depends on error)
-├── number      (Rational, Complex<T>; depends on foundation and error)
-├── numeric     (Float, Interval, PrecisionPolicy; depends on error)
-└── linear      (Vector, Matrix, DVector, DMatrix; depends on foundation)
+├── number      (Rational, Complex<T>, BigInt, BigRational; depends on foundation and error)
+├── numeric     (Float, Interval, PrecisionPolicy, ErrorBound; depends on error)
+├── linear      (Vector, Matrix, DVector, DMatrix; depends on foundation)
+└── backend     (CpuBackend<T>, ScalarBackend; depends on linear, foundation, error)
 ```
 
 All public items are re-exported at the crate root. The crate is still one
 package; a workspace split follows ADR-0002 when a real boundary appears.
-The numeric and symbolic engines of later stages will move to separate
-crates.
+The symbolic engine of a later stage will move to a separate crate.
 
 ## Planned crate dependency graph (later releases)
 
@@ -75,13 +78,23 @@ rewriting code will also enforce resource limits.
 - `src/foundation.rs`: trait hierarchy and its contracts.
 - `src/error.rs`: `MathError`.
 - `src/number/rational.rs`: `Rational`.
+- `src/number/bigint.rs`: `BigInt`, `ParseBigIntError`.
+- `src/number/bigrational.rs`: `BigRational`.
 - `src/number/complex.rs`: `Complex<T>`.
 - `src/linear/mod.rs`: `Vector<T, N>` and `Matrix<T, R, C>`.
 - `src/linear/dynamic.rs`: `DVector<T>` and `DMatrix<T>`.
 - `src/numeric/float.rs`: `Float`, `ParseFloatError`.
 - `src/numeric/interval.rs`: `Interval`, `next_up`, `next_down`.
+- `src/numeric/error_bound.rs`: `ErrorBound`.
 - `src/numeric/mod.rs`: `PrecisionPolicy`.
+- `src/backend.rs`: `CpuBackend<T>`, `ScalarBackend`.
 
-Design details: [`docs/design/mathematical-foundation.md`](../design/mathematical-foundation.md),
-[`docs/design/number-types.md`](../design/number-types.md), and
-[`docs/design/linear-algebra.md`](../design/linear-algebra.md).
+Design details:
+
+- [`docs/design/mathematical-foundation.md`](../design/mathematical-foundation.md)
+- [`docs/design/number-types.md`](../design/number-types.md)
+- [`docs/design/linear-algebra.md`](../design/linear-algebra.md)
+- [`docs/design/numeric-infrastructure.md`](../design/numeric-infrastructure.md)
+- [`docs/design/dynamic-linear-algebra.md`](../design/dynamic-linear-algebra.md)
+- [`docs/design/stage3-completion.md`](../design/stage3-completion.md)
+- [`docs/design/symbolic-engine.md`](../design/symbolic-engine.md)
