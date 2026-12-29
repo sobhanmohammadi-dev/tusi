@@ -1,13 +1,29 @@
 [package]
 name = "tusi"
-version = "0.0.1"
+version = "0.1.0"
 edition = "2024"
-description = "A stupidly powerful, insanely fast, hardcore mathematical infrastructure library."
-license = "Apache-2.0"
-license-file = "LICENSE"
+rust-version = "1.85"
+description = "Tusi Mathematical Infrastructure: a mathematically rigorous Rust library for exact and symbolic computation."
+license = "MIT OR Apache-2.0"
 repository = "https://github.com/sobhanmohammadi-dev/tusi"
+documentation = "https://docs.rs/tusi"
 readme = "README.md"
-keywords = ["math", "numerics", "high-performance", "scientific-computing", "linear-algebra"]
+keywords = ["math", "numerics", "scientific-computing", "symbolic", "linear-algebra"]
 categories = ["science", "mathematics"]
+include = [
+    "src/**",
+    "examples/**",
+    "tests/**",
+    "Cargo.toml",
+    "README.md",
+    "CHANGELOG.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "rust-toolchain.toml",
+]
+
+[package.metadata.docs.rs]
+all-features = true
+rustdoc-args = ["--cfg", "docsrs"]
 
 [dependencies]

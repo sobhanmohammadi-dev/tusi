@@ -1,14 +1,12 @@
-pub fn add(left: u64, right: u64) -> u64 {
-    left + right
-}
+//! # Tusi
+//!
+//! Tusi is a Rust library for mathematical infrastructure. It is named in
+//! honor of Nasir al-Din al-Tusi (1201-1274), the Persian polymath who
+//! worked in mathematics, astronomy, philosophy, and theology.
 
-#[cfg(test)]
-mod tests {
-    use super::*;
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
 
-    #[test]
-    fn it_works() {
-        let result = add(2, 2);
-        assert_eq!(result, 4);
-    }
-}
+mod biography;
+
+pub use biography::about_tusi;
