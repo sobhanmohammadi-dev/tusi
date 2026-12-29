@@ -1,0 +1,15 @@
+    Finished `bench` profile [optimized] target(s) in 0.11s
+     Running benches/comparison.rs (target/release/build/tusi/39937c7d3ba00786/out/comparison-39937c7d3ba00786)
+tusi v0.3.1 external comparison benchmark
+profile: release
+
+rational::add_tusi                         200000 iterations        21365895 ns total       106.8 ns/op  checksum=0
+rational::add_num_rational                 200000 iterations        24492726 ns total       122.5 ns/op  checksum=0
+rational::mul_tusi                         200000 iterations        19904836 ns total        99.5 ns/op  checksum=0
+rational::mul_num_rational                 200000 iterations        27429018 ns total       137.1 ns/op  checksum=0
+rational::div_tusi                         200000 iterations        16082352 ns total        80.4 ns/op  checksum=0
+rational::div_num_rational                 200000 iterations        26553325 ns total       132.8 ns/op  checksum=0
+matrix4x4::mul_tusi                          5000 iterations        35389371 ns total      7077.9 ns/op  checksum=0
+matrix4x4::mul_nalgebra                      5000 iterations        89822072 ns total     17964.4 ns/op  checksum=0
+matrix8x8::mul_tusi                           500 iterations        30648814 ns total     61297.6 ns/op  checksum=0
+matrix8x8::mul_nalgebra                       500 iterations        92298867 ns total    184597.7 ns/op  checksum=0

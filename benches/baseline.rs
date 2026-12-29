@@ -1,17 +1,17 @@
-//! Baseline benchmark suite for v0.2.0.
+//! Baseline benchmark suite for v0.3.1.
 //!
 //! Run with: `cargo bench`
 //!
 //! This benchmark uses only `std::time::Instant` and `std::hint::black_box`.
-//! It has no dependency and no harness. Each case runs a warm-up, then a
-//! fixed number of repetitions. The output is plain text with total time and
-//! time per operation, so it can be archived directly.
+//! It has no dependency and no harness. Each case runs a fixed number of
+//! repetitions. The output is plain text with total time and time per
+//! operation, so it can be archived directly.
 
 use std::hint::black_box;
 use std::time::Instant;
 
 use tusi::numeric::{Float, Interval};
-use tusi::{Complex, DMatrix, Matrix, Rational, Vector};
+use tusi::{BigInt, BigRational, Complex, DMatrix, Matrix, Rational, Vector};
 
 fn i(n: i128) -> Rational {
     Rational::from_integer(n)
@@ -316,4 +316,142 @@ fn main() {
         black_box(acc);
         report("dmatrix8x8::mul", iterations, start, "");
     }
+
+    // BigInt addition on 200-bit values.
+    {
+        let iterations = 50_000;
+        let a = BigInt::from_i128(2).pow(200) + BigInt::from_i128(12_345);
+        let b = BigInt::from_i128(2).pow(190) + BigInt::from_i128(67_890);
+        let start = Instant::now();
+        let mut acc = 0_i128;
+        for _ in 0..iterations {
+            let x = black_box(a.clone()) + black_box(b.clone());
+            acc ^= x.signum() as i128;
+        }
+        black_box(acc);
+        report("bigint::add", iterations, start, acc);
+    }
+
+    // BigInt multiplication of 160-bit values.
+    {
+        let iterations = 5_000;
+        let a = BigInt::from_i128(2).pow(160) + BigInt::from_i128(12_345);
+        let b = BigInt::from_i128(2).pow(150) + BigInt::from_i128(54_321);
+        let start = Instant::now();
+        let mut acc = 0_i128;
+        for _ in 0..iterations {
+            let x = black_box(a.clone()) * black_box(b.clone());
+            acc ^= x.signum() as i128;
+        }
+        black_box(acc);
+        report("bigint::mul", iterations, start, acc);
+    }
+
+    // BigInt division of a 256-bit value by a 68-bit value (multi-limb).
+    {
+        let iterations = 500;
+        let a =
+            BigInt::from_i128(2).pow(256) + BigInt::from_i128(2).pow(100) + BigInt::from_i128(7);
+        let b = BigInt::from_i128(10).pow(20) + BigInt::from_i128(3);
+        let start = Instant::now();
+        let mut acc = 0_i128;
+        for _ in 0..iterations {
+            let x = black_box(&a).checked_div(black_box(&b)).unwrap();
+            acc ^= x.signum() as i128;
+        }
+        black_box(acc);
+        report("bigint::div", iterations, start, acc);
+    }
+
+    // BigRational addition of large fractions.
+    {
+        let iterations = 2_000;
+        let p = BigInt::from_i128(2).pow(80) + BigInt::from_i128(17);
+        let q = BigInt::from_i128(3).pow(50) + BigInt::from_i128(29);
+        let a = BigRational::new(p.clone(), q.clone()).unwrap();
+        let b = BigRational::new(p + BigInt::from_i128(1), q + BigInt::from_i128(2)).unwrap();
+        let start = Instant::now();
+        let mut acc = 0_i128;
+        for _ in 0..iterations {
+            let x = black_box(a.clone()) + black_box(b.clone());
+            acc ^= x.numerator().signum() as i128;
+        }
+        black_box(acc);
+        report("bigrational::add", iterations, start, acc);
+    }
+
+    // BigRational multiplication of large fractions.
+    {
+        let iterations = 2_000;
+        let p = BigInt::from_i128(2).pow(80) + BigInt::from_i128(17);
+        let q = BigInt::from_i128(3).pow(50) + BigInt::from_i128(29);
+        let a = BigRational::new(p.clone(), q.clone()).unwrap();
+        let b = BigRational::new(p + BigInt::from_i128(1), q + BigInt::from_i128(2)).unwrap();
+        let start = Instant::now();
+        let mut acc = 0_i128;
+        for _ in 0..iterations {
+            let x = black_box(a.clone()) * black_box(b.clone());
+            acc ^= x.numerator().signum() as i128;
+        }
+        black_box(acc);
+        report("bigrational::mul", iterations, start, acc);
+    }
+
+    // Sparse 8x8 dynamic matrix multiply: dense loop versus zero-skipping loop.
+    {
+        let iterations = 2_000;
+        let a_data: Vec<Rational> = (0..64)
+            .map(|k| {
+                let r = k / 8;
+                let c = k % 8;
+                if r == c || (r + c) % 5 == 0 {
+                    i((k % 7 + 1) as i128)
+                } else {
+                    i(0)
+                }
+            })
+            .collect();
+        let b_data: Vec<Rational> = (0..64).map(|k| i(((k * 7 + 3) % 5) as i128)).collect();
+        let a = DMatrix::from_row_major(8, 8, a_data).unwrap();
+        let b = DMatrix::from_row_major(8, 8, b_data).unwrap();
+        let expected = a.try_mul(&b).unwrap();
+        assert_eq!(sparse_zero_skip_mul(&a, &b), expected);
+
+        let start = Instant::now();
+        let mut acc = 0_i128;
+        for _ in 0..iterations {
+            let x = black_box(&a).try_mul(black_box(&b)).unwrap();
+            acc ^= x.get(7, 7).unwrap().numerator();
+        }
+        black_box(acc);
+        report("dmatrix8x8_sparse::mul_dense", iterations, start, acc);
+
+        let start = Instant::now();
+        let mut acc = 0_i128;
+        for _ in 0..iterations {
+            let x = sparse_zero_skip_mul(black_box(&a), black_box(&b));
+            acc ^= x.get(7, 7).unwrap().numerator();
+        }
+        black_box(acc);
+        report("dmatrix8x8_sparse::mul_skipzero", iterations, start, acc);
+    }
+}
+
+fn sparse_zero_skip_mul(a: &DMatrix<Rational>, b: &DMatrix<Rational>) -> DMatrix<Rational> {
+    let rows = a.rows();
+    let inner = a.cols();
+    let cols = b.cols();
+    let mut data = vec![Rational::ZERO; rows * cols];
+    for i in 0..rows {
+        for k in 0..inner {
+            let aik = a.data()[i * inner + k];
+            if aik == Rational::ZERO {
+                continue;
+            }
+            for j in 0..cols {
+                data[i * cols + j] = data[i * cols + j] + aik * b.data()[k * cols + j];
+            }
+        }
+    }
+    DMatrix::from_row_major(rows, cols, data).expect("shape was checked")
 }
