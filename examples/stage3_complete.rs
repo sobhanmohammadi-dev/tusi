@@ -14,8 +14,10 @@ fn main() {
         .expect("nonzero divisor");
     println!("big quotient = {quotient}");
 
-    let a = BigRational::new(BigInt::from_i128(1), BigInt::from_i128(3)).expect("nonzero denominator");
-    let b = BigRational::new(BigInt::from_i128(1), BigInt::from_i128(6)).expect("nonzero denominator");
+    let a =
+        BigRational::new(BigInt::from_i128(1), BigInt::from_i128(3)).expect("nonzero denominator");
+    let b =
+        BigRational::new(BigInt::from_i128(1), BigInt::from_i128(6)).expect("nonzero denominator");
     println!("1/3 + 1/6 = {}", a + b);
 
     let interval = Interval::new(1.0, 2.0).expect("valid interval");

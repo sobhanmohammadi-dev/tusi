@@ -30,7 +30,7 @@ enum Repr {
 ///
 /// # Invariants
 ///
-/// - Every value that fits in `i128` is stored as [`Repr::Small`].
+/// - Every value that fits in `i128` is stored inline.
 /// - Large values have no leading zero limbs.
 /// - Zero is non-negative and has no limbs.
 /// - Division truncates toward zero, and the remainder has the sign of the
@@ -40,7 +40,7 @@ enum Repr {
 ///
 /// Addition, subtraction, multiplication, and negation cannot fail.
 /// [`BigInt::gcd`] returns a non-negative result. [`BigInt::checked_div`],
-/// [`BigInt::checked_rem`], and [`BigInt::try_from`] to `i128` report
+/// [`BigInt::checked_rem`], and `TryFrom` to `i128` report
 /// [`MathError::DivisionByZero`] or [`MathError::Overflow`]. The `/` and
 /// `%` operators panic only on a zero divisor.
 ///
@@ -508,7 +508,7 @@ impl BigInt {
         let (neg_a, a) = self.parts();
         let (neg_b, b) = rhs.parts();
         let (q_mag, r_mag) = div_rem_mag(&a, &b);
-        let quotient = Self::from_parts(neg_a ^ neg_b, q_mag);
+        let quotient = Self::from_parts(neg_a != neg_b, q_mag);
         let remainder = Self::from_parts(neg_a, r_mag);
         Ok((quotient, remainder))
     }
@@ -655,7 +655,7 @@ impl Mul for BigInt {
         }
         let (neg_a, a) = self.parts();
         let (neg_b, b) = rhs.parts();
-        Self::from_parts(neg_a ^ neg_b, mul_mag(&a, &b))
+        Self::from_parts(neg_a != neg_b, mul_mag(&a, &b))
     }
 }
 
