@@ -317,7 +317,37 @@ impl Rational {
         if rhs.num == 0 {
             return Err(MathError::DivisionByZero);
         }
-        self.checked_mul(&rhs.reciprocal()?)
+        if self.num == 0 {
+            return Ok(Self::ZERO);
+        }
+        // (a/b) / (c/d) = (a*d) / (b*c). Cancel gcd(|a|, |c|) and
+        // gcd(b, d) first, as in checked_mul, so the result is already
+        // canonical and no reciprocal value is built. Magnitudes use u128
+        // so that |i128::MIN| is handled without overflow.
+        let g1 = gcd(self.num.unsigned_abs(), rhs.num.unsigned_abs());
+        let g2 = gcd(self.den as u128, rhs.den as u128);
+        let n1 = self.num.unsigned_abs() / g1;
+        let n2 = rhs.num.unsigned_abs() / g1;
+        let d1 = (self.den as u128) / g2;
+        let d2 = (rhs.den as u128) / g2;
+        let num_mag = n1.checked_mul(d2).ok_or(MathError::Overflow)?;
+        let den_mag = d1.checked_mul(n2).ok_or(MathError::Overflow)?;
+        let den = i128::try_from(den_mag).map_err(|_| MathError::Overflow)?;
+        let negative = (self.num < 0) ^ (rhs.num < 0);
+        let num = if negative {
+            if num_mag == (i128::MAX as u128) + 1 {
+                i128::MIN
+            } else if num_mag <= i128::MAX as u128 {
+                -(num_mag as i128)
+            } else {
+                return Err(MathError::Overflow);
+            }
+        } else if num_mag <= i128::MAX as u128 {
+            num_mag as i128
+        } else {
+            return Err(MathError::Overflow);
+        };
+        Ok(Self { num, den })
     }
 
     /// Negates `self` with overflow detection.
