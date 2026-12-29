@@ -9,6 +9,58 @@ version at or above `1.0.0` is permitted during development.
 
 No unreleased changes.
 
+## [0.3.0] - 2026-12-29
+
+Stage 3: Computational Infrastructure, partial release. Adds the approximate
+numeric foundation, dynamic linear types, property tests, and a second
+measured optimization.
+
+### Added
+
+- `tusi::numeric::Float`: finite IEEE 754 binary64 value with checked
+  operations (`checked_add`, `checked_sub`, `checked_mul`, `checked_div`,
+  `checked_sqrt`, `checked_neg`), `Display`, `FromStr`,
+  `ParseFloatError`, and `ApproximateScalar`.
+- `tusi::numeric::Interval`: closed interval with outward rounding
+  (`new`, `from_point`, `lo`, `hi`, `midpoint`, `width`, `contains`,
+  `intersects`, `checked_add`, `checked_sub`, `checked_mul`,
+  `checked_div`).
+- `tusi::numeric::next_up` and `next_down`: bit-level rounding helpers
+  compatible with Rust 1.85.
+- `tusi::numeric::PrecisionPolicy`: validated tolerances and `approx_eq`.
+- `tusi::DVector<T>` and `tusi::DMatrix<T>`: dynamic-size linear types
+  with checked shape methods returning `MathError::Domain`.
+- Tests: `tests/numeric.rs` (11), `tests/dynamic_linear.rs` (6), and
+  `tests/properties.rs` (7 `proptest` properties).
+- `proptest = 1.6.0` dev-dependency (pinned for the Rust 1.85 MSRV).
+- Design specifications for numeric infrastructure and dynamic linear
+  algebra; ADR-0006 and ADR-0007.
+- Benchmark cases for float, interval, and dynamic matrix operations;
+  baseline, after data, environment, and optimization report for v0.3.0.
+- Example `examples/stage3.rs`; release notes and archive.
+
+### Changed
+
+- Package version is now `0.3.0`.
+- `lib.rs` re-exports `Float`, `Interval`, `PrecisionPolicy`, `DVector`, and
+  `DMatrix`.
+- README, roadmap, architecture overview, and citation metadata updated.
+
+### Performance
+
+- `Rational::checked_div` now cancels factors directly without building a
+  reciprocal. Measured: `rational::div` 93.9 -> 78.1 ns/op (-17%),
+  `dmatrix8x8::mul` 59779.7 -> 52827.0 ns/op (-12%). Single-run cloud VM
+  data; see `archives/benchmarks/v0.3.0-optimization-report.md`.
+
+### Known limitations
+
+- Arbitrary-precision integer interfaces are not implemented in this
+  release. It is the first item of the next release unit.
+- Interval outward rounding is one-step conservative.
+- Benchmarks are single-run with no confidence interval and no external
+  comparison yet.
+
 ## [0.2.0] - 2026-12-29
 
 Stage 2: Core Mathematical Structures. This release builds on v0.1.0 and adds
@@ -104,6 +156,7 @@ The first development release. This release is the project foundation
 - `f64` does not implement `Field` or `ExactScalar`. Exact and approximate
   arithmetic stay separate.
 
-[Unreleased]: https://github.com/sobhanmohammadi-dev/tusi/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/sobhanmohammadi-dev/tusi/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.3.0
 [0.2.0]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.2.0
 [0.1.0]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.1.0

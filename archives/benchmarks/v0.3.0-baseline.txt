@@ -1,0 +1,58 @@
+   Compiling libc v0.2.192
+   Compiling cfg-if v1.0.5
+   Compiling zerocopy v0.8.66
+   Compiling rustix v1.1.7
+   Compiling getrandom v0.4.4
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling autocfg v1.5.2
+   Compiling bitflags v2.13.3
+   Compiling linux-raw-sys v0.12.1
+   Compiling ppv-lite86 v0.2.21
+   Compiling num-traits v0.2.19
+   Compiling once_cell v1.21.4
+   Compiling fastrand v2.5.0
+   Compiling tempfile v3.27.0
+   Compiling rand_chacha v0.3.1
+   Compiling wait-timeout v0.2.1
+   Compiling fnv v1.0.7
+   Compiling bit-vec v0.8.0
+   Compiling quick-error v1.2.3
+   Compiling bit-set v0.8.0
+   Compiling rusty-fork v0.3.1
+   Compiling rand v0.8.8
+   Compiling rand_xorshift v0.3.0
+   Compiling unarray v0.1.4
+   Compiling regex-syntax v0.8.12
+   Compiling lazy_static v1.5.1
+   Compiling tusi v0.3.0 (/workspace/chats/99f07233a224006ac315247a)
+   Compiling proptest v1.6.0
+    Finished `bench` profile [optimized] target(s) in 21.91s
+     Running unittests src/lib.rs (target/release/build/tusi/d2d7a2e6de11c525/out/tusi-d2d7a2e6de11c525)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running benches/baseline.rs (target/release/build/tusi/205eb817aada525c/out/baseline-205eb817aada525c)
+tusi v0.3.0 baseline benchmark
+profile: release
+
+rational::new                              200000 iterations        12559737 ns total        62.8 ns/op  checksum=""
+rational::add                              200000 iterations        21517041 ns total       107.6 ns/op  checksum=""
+rational::mul                              200000 iterations        18536783 ns total        92.7 ns/op  checksum=""
+rational::div                              200000 iterations        18784340 ns total        93.9 ns/op  checksum=""
+complex::mul                               100000 iterations        44849819 ns total       448.5 ns/op  checksum=""
+complex::div                               100000 iterations        83068026 ns total       830.7 ns/op  checksum=""
+matrix4x4::mul                               5000 iterations        36692466 ns total      7338.5 ns/op  checksum=""
+matrix8x8::mul                                500 iterations        30135835 ns total     60271.7 ns/op  checksum=""
+vector16::dot                              100000 iterations       218176710 ns total      2181.8 ns/op  checksum=Rational { num: 149600000, den: 3 }
+matrix2x2::determinant                     200000 iterations        50840572 ns total       254.2 ns/op  checksum=Rational { num: -7600000, den: 1 }
+matrix3x3::determinant                     100000 iterations        82753643 ns total       827.5 ns/op  checksum=Rational { num: 0, den: 1 }
+float::add                                 500000 iterations          475117 ns total         1.0 ns/op  checksum=""
+float::mul                                 500000 iterations          464407 ns total         0.9 ns/op  checksum=""
+float::div                                 500000 iterations          790893 ns total         1.6 ns/op  checksum=""
+interval::add                              200000 iterations         1078266 ns total         5.4 ns/op  checksum=""
+interval::mul                              200000 iterations         1468413 ns total         7.3 ns/op  checksum=""
+interval::div                              200000 iterations         2820095 ns total        14.1 ns/op  checksum=""
+dmatrix8x8::mul                               500 iterations        29889831 ns total     59779.7 ns/op  checksum=""

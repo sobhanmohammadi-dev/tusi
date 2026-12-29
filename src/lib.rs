@@ -4,26 +4,29 @@
 //! honor of Nasir al-Din al-Tusi (1201-1274), the Persian polymath who
 //! worked in mathematics, astronomy, philosophy, and theology.
 //!
-//! This release (v0.2.0, Stage 2: Core Mathematical Structures) contains:
+//! This release (v0.3.0, Stage 3: Computational Infrastructure) contains:
 //!
 //! - [`about_tusi`], which returns an embedded English biography of the
 //!   scholar.
 //! - Foundational algebraic traits ([`Zero`], [`One`], [`Ring`], [`Field`],
 //!   and related traits) that separate exact from approximate arithmetic.
 //! - [`MathError`], the error type for mathematical operations.
-//! - Exact number types: [`Rational`] (canonical `i128` ratio) and
-//!   [`Complex`]`<T>` (complex numbers, with `Field` for
-//!   `Complex<Rational>`).
-//! - Static linear algebra: [`Vector`]`<T, N>` and [`Matrix`]`<T, R, C>`
-//!   over ring scalars.
+//! - Exact number types [`Rational`] and [`Complex`], and static linear
+//!   algebra [`Vector`] and [`Matrix`].
+//! - Numeric infrastructure in [`numeric`]: [`Float`] (finite IEEE 754
+//!   binary64 with checked operations), [`Interval`] (closed interval with
+//!   outward rounding), and [`PrecisionPolicy`].
+//! - Dynamic-size linear types [`DVector`] and [`DMatrix`] with checked
+//!   shapes.
 //!
-//! Future releases add computational backends, dynamic-size types, a
-//! symbolic computation engine, and the later stages described in the
-//! roadmap. See `docs/roadmap.md`.
+//! Future releases add arbitrary-precision integers, a symbolic computation
+//! engine, and the later stages described in the roadmap. See
+//! `docs/roadmap.md`.
 //!
 //! # Quick start
 //!
 //! ```
+//! use tusi::numeric::{Float, Interval};
 //! use tusi::{Matrix, Rational, Vector};
 //!
 //! let r = Rational::new(1, 2).unwrap();
@@ -33,6 +36,11 @@
 //! let a = Matrix::new([[i(2), i(1)], [i(1), i(3)]]);
 //! let v = Vector::new([i(1), i(2)]);
 //! assert_eq!(a * v, Vector::new([i(4), i(7)]));
+//!
+//! let x = Float::new(0.1).unwrap();
+//! let enclosed = Interval::from_point(0.1).unwrap().checked_add(Interval::from_point(0.2).unwrap()).unwrap();
+//! assert!(enclosed.contains(0.3));
+//! assert_eq!(x.to_f64(), 0.1);
 //!
 //! assert!(tusi::about_tusi().contains("Nasir al-Din al-Tusi"));
 //! ```
@@ -50,6 +58,7 @@ mod error;
 mod foundation;
 pub mod linear;
 pub mod number;
+pub mod numeric;
 
 pub use biography::about_tusi;
 pub use error::MathError;
@@ -57,5 +66,6 @@ pub use foundation::{
     AdditiveGroup, AdditiveMonoid, AdditiveSemigroup, ApproximateScalar, ExactScalar, Field,
     MultiplicativeMonoid, MultiplicativeSemigroup, One, Ring, Zero,
 };
-pub use linear::{Matrix, Vector};
+pub use linear::{DMatrix, DVector, Matrix, Vector};
 pub use number::{Complex, Rational};
+pub use numeric::{Float, Interval, PrecisionPolicy};

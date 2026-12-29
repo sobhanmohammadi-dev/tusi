@@ -1,7 +1,7 @@
 # Roadmap and status
 
 This document tracks the stages from the project plan and the state of each
-stage. The latest release is **v0.2.0**.
+stage. The latest release is **v0.3.0**.
 
 ## Stage status
 
@@ -9,42 +9,40 @@ stage. The latest release is **v0.2.0**.
 | --- | --- | --- | --- |
 | 1 | Mathematical Foundation | Complete | v0.1.0 |
 | 2 | Core Mathematical Structures | Complete for v0.2.0: Rational, Complex, static Vector and Matrix | v0.2.0 |
-| 3 | Computational Infrastructure | Not started | v0.3.0 (planned) |
-| 4 | Symbolic Computation Engine | Not started (highest priority after Stage 3) | v0.4.0 (planned) |
-| 5 | Mathematical Domains | Not started | v0.5.0 (planned) |
-| 6 | Advanced Mathematical Systems | Not started | v0.6.0 (planned) |
-| 7 | Hardware Acceleration and Verification | Not started | v0.6.0 (planned) |
-| 8 | Ecosystem and GitHub Release Preparation | Partially: repository, CI, licenses, README | v0.7.0 (planned) |
+| 3 | Computational Infrastructure | **Partial**: Float, Interval, PrecisionPolicy, dynamic types, proptest, optimization; arbitrary precision, error-bound type, backend layer remaining | v0.3.0 (partial), next unit for the rest |
+| 4 | Symbolic Computation Engine | Not started (highest priority after Stage 3 is complete) | planned |
+| 5 | Mathematical Domains | Not started | planned |
+| 6 | Advanced Mathematical Systems | Not started | planned |
+| 7 | Hardware Acceleration and Verification | Not started | planned |
+| 8 | Ecosystem and GitHub Release Preparation | Partially: repository, CI, licenses, README | planned |
 
-## Stage 2 outputs: v0.2.0
+## Stage 3 outputs: v0.3.0
 
-| Required output | Location | State |
-| --- | --- | --- |
-| Complete core mathematical type documentation | Rustdoc in `src/number/`, `src/linear/`; `docs/design/number-types.md`, `docs/design/linear-algebra.md` | Done |
-| Mathematical invariant specifications | `docs/design/number-types.md` section 3; Rustdoc invariant sections | Done |
-| Implementation and API documentation | `src/number/rational.rs`, `src/number/complex.rs`, `src/linear/mod.rs` | Done |
-| Reference test cases | `tests/number.rs`, `tests/linear.rs` | Done |
-| Property-based tests | Deterministic pseudo-random law tests in `tests/linear.rs`, exhaustive small-domain tests in `tests/number.rs` | Partial: no `proptest`; planned for v0.3.0 |
-| Examples | `examples/about_tusi.rs`, `examples/stage2.rs` | Done |
-| Baseline benchmark suites | `benches/baseline.rs`, `archives/benchmarks/v0.2.0-baseline.txt` | Done |
-| Dynamic-size representations | Deferred by ADR-0005 | Not yet; v0.3.0 |
-| Optimization record | `archives/benchmarks/v0.2.0-optimization-report.md` | One iteration done |
+| Stage 3 scope item | State |
+| --- | --- |
+| Floating-point computation infrastructure | Done: `Float` |
+| Interval arithmetic infrastructure | Done: `Interval` |
+| Precision policies | Done: `PrecisionPolicy` |
+| Numerical error measurement and reporting | Partial: interval width and policy tolerance |
+| Arbitrary-precision computation interfaces | Not done in this release |
+| Memory and allocation strategies | Documented; no custom allocator |
+| CPU execution infrastructure | Reference scalar code; no backend trait layer yet |
+| SIMD, GPU, parallel interfaces | Not started (Stage 7) |
+| Stability and reproducibility policies | Documented; single-run benchmark methodology needs repeated samples |
+| Baseline benchmarks and one optimization | Done: `archives/benchmarks/v0.3.0-*` |
+| `proptest` property tests | Done: 7 properties |
 
 ## Planned releases
 
-### v0.3.0 — Computational Infrastructure (Stage 3)
+### v0.3.1 — Complete Stage 3
 
-- IEEE 754 floating-point wrapper with explicit special-value handling.
-- Interval arithmetic with directed rounding.
-- Dynamic-size vectors and matrices with runtime dimension errors.
-- Arbitrary-precision integer interface (evaluate `num-bigint` behind a
-  feature flag and record the dependency decision in an ADR).
-- Precision policies, numerical error reporting, CPU backend foundation.
-- `proptest` property tests.
-- Next optimization iteration: direct cross-cancellation in
-  `Rational::checked_div`; sparse-zero skipping; repeated benchmark samples
-  with median and confidence interval; external comparisons with
-  `num-rational` and `nalgebra`.
+- Arbitrary-precision integers: `BigInt` (or `num-bigint` behind a feature
+  flag with an ADR) and `BigRational` with `Field`.
+- Error-bound type for numerical error reporting.
+- CPU backend trait layer that SIMD and parallel backends can implement.
+- Repeated benchmark samples (5 or more runs, median and spread) and
+  external comparison with `num-rational` and `nalgebra`; sparse-zero
+  matrix multiply experiment.
 
 ### v0.4.0 — Symbolic Computation Engine (Stage 4)
 
@@ -70,6 +68,6 @@ publication preparation. The version stays below `1.0.0`.
 
 ## Continuation record
 
-After v0.2.0, the next task is to start branch `v0.3.0` from `master` and
-write the design specification for Stage 3 computational infrastructure
-before writing code. See the end of `docs/releases/v0.2.0.md`.
+The next task is to start the next version branch from `master` after the
+v0.3.0 pull request merges, and complete the remaining Stage 3 items listed
+above before starting Stage 4. See the end of `docs/releases/v0.3.0.md`.

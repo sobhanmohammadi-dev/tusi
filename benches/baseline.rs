@@ -10,7 +10,8 @@
 use std::hint::black_box;
 use std::time::Instant;
 
-use tusi::{Complex, Matrix, Rational, Vector};
+use tusi::numeric::{Float, Interval};
+use tusi::{Complex, DMatrix, Matrix, Rational, Vector};
 
 fn i(n: i128) -> Rational {
     Rational::from_integer(n)
@@ -207,5 +208,112 @@ fn main() {
             acc = acc + black_box(&m).determinant();
         }
         report("matrix3x3::determinant", iterations, start, acc);
+    }
+
+    // Float addition (closed v0.3.0 section).
+    {
+        let iterations = 500_000;
+        let a = Float::new(1.5).unwrap();
+        let b = Float::new(0.25).unwrap();
+        let start = Instant::now();
+        let mut acc = 0.0_f64;
+        for _ in 0..iterations {
+            let x = black_box(a).checked_add(black_box(b)).unwrap();
+            acc += x.to_f64();
+        }
+        black_box(acc);
+        report("float::add", iterations, start, "");
+    }
+
+    // Float multiplication.
+    {
+        let iterations = 500_000;
+        let a = Float::new(1.5).unwrap();
+        let b = Float::new(0.25).unwrap();
+        let start = Instant::now();
+        let mut acc = 0.0_f64;
+        for _ in 0..iterations {
+            let x = black_box(a).checked_mul(black_box(b)).unwrap();
+            acc += x.to_f64();
+        }
+        black_box(acc);
+        report("float::mul", iterations, start, "");
+    }
+
+    // Float division.
+    {
+        let iterations = 500_000;
+        let a = Float::new(1.5).unwrap();
+        let b = Float::new(0.25).unwrap();
+        let start = Instant::now();
+        let mut acc = 0.0_f64;
+        for _ in 0..iterations {
+            let x = black_box(a).checked_div(black_box(b)).unwrap();
+            acc += x.to_f64();
+        }
+        black_box(acc);
+        report("float::div", iterations, start, "");
+    }
+
+    // Interval addition.
+    {
+        let iterations = 200_000;
+        let a = Interval::new(1.0, 2.0).unwrap();
+        let b = Interval::new(3.0, 4.0).unwrap();
+        let start = Instant::now();
+        let mut acc = 0.0_f64;
+        for _ in 0..iterations {
+            let x = black_box(a).checked_add(black_box(b)).unwrap();
+            acc += x.lo();
+        }
+        black_box(acc);
+        report("interval::add", iterations, start, "");
+    }
+
+    // Interval multiplication.
+    {
+        let iterations = 200_000;
+        let a = Interval::new(-1.0, 2.0).unwrap();
+        let b = Interval::new(3.0, 4.0).unwrap();
+        let start = Instant::now();
+        let mut acc = 0.0_f64;
+        for _ in 0..iterations {
+            let x = black_box(a).checked_mul(black_box(b)).unwrap();
+            acc += x.hi();
+        }
+        black_box(acc);
+        report("interval::mul", iterations, start, "");
+    }
+
+    // Interval division.
+    {
+        let iterations = 200_000;
+        let a = Interval::new(1.0, 2.0).unwrap();
+        let b = Interval::new(2.0, 4.0).unwrap();
+        let start = Instant::now();
+        let mut acc = 0.0_f64;
+        for _ in 0..iterations {
+            let x = black_box(a).checked_div(black_box(b)).unwrap();
+            acc += x.midpoint();
+        }
+        black_box(acc);
+        report("interval::div", iterations, start, "");
+    }
+
+    // Dynamic 8x8 matrix multiply over Q.
+    {
+        let iterations = 500;
+        let a_data: Vec<Rational> = (0..64).map(|k| i(k as i128)).collect();
+        let b_data: Vec<Rational> = (0..64).map(|k| i(((k * 7 + 3) % 5) as i128)).collect();
+        let a = DMatrix::from_row_major(8, 8, a_data).unwrap();
+        let b = DMatrix::from_row_major(8, 8, b_data).unwrap();
+        let start = Instant::now();
+        let mut acc = 0_i128;
+        for _ in 0..iterations {
+            let x = black_box(&a).try_mul(black_box(&b)).unwrap();
+            acc ^= x.get(7, 7).unwrap().numerator();
+        }
+        black_box(acc);
+        report("dmatrix8x8::mul", iterations, start, "");
     }
 }

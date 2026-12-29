@@ -1,6 +1,6 @@
 [package]
 name = "tusi"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Tusi Mathematical Infrastructure: a mathematically rigorous Rust library for exact and symbolic computation."
@@ -32,3 +32,7 @@ name = "baseline"
 harness = false
 
 [dependencies]
+
+[dev-dependencies]
+# Pinned to the 1.6 series for the Rust 1.85 MSRV; newer 1.x needs Rust 1.88.
+proptest = "=1.6.0"

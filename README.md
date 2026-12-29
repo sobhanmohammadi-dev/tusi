@@ -11,11 +11,11 @@ geometric device now called the Tusi couple, and directed the Maragha
 Observatory. Tusi the library follows the same priorities: precision,
 breadth, and careful reasoning.
 
-> **Status:** early development, version **0.2.0**. The project stays in the
-> `0.x.y` series. This release contains Stages 1 and 2. See the
-> [roadmap](docs/roadmap.md) for the remaining stages.
+> **Status:** early development, version **0.3.0**. The project stays in the
+> `0.x.y` series. This release contains Stages 1 and 2 and the core of
+> Stage 3. See the [roadmap](docs/roadmap.md) for the remaining stages.
 
-## Features in v0.2.0
+## Features in v0.3.0
 
 | Area | Status | Notes |
 | --- | --- | --- |
@@ -27,8 +27,12 @@ breadth, and careful reasoning.
 | `Complex<T>` | Implemented (v0.2.0) | `Field` for `Complex<Rational>`; generic `Ring` over `Field` bases |
 | `Vector<T, N>` | Implemented (v0.2.0) | Static-size vector; dot product, scaling, componentwise ops |
 | `Matrix<T, R, C>` | Implemented (v0.2.0) | Static-size matrix; multiply, transpose, trace, 2x2/3x3 determinant |
-| Dynamic-size vectors and matrices | Planned for v0.3.0 | Runtime dimension errors with `MathError::Domain` |
-| IEEE 754, interval arithmetic, arbitrary precision | Planned for v0.3.0 | Stage 3: computational infrastructure |
+| `DVector<T>`, `DMatrix<T>` | Implemented (v0.3.0) | Dynamic-size types; shape errors return `MathError::Domain` |
+| `Float` | Implemented (v0.3.0) | Finite IEEE 754 binary64 with checked operations |
+| `Interval` | Implemented (v0.3.0) | Closed interval with outward rounding |
+| `PrecisionPolicy` | Implemented (v0.3.0) | Validated relative and absolute tolerances |
+| `proptest` property tests | Implemented (v0.3.0) | Dev-dependency only; 7 properties |
+| Arbitrary-precision integers | Not yet | Remaining Stage 3 item |
 | Symbolic engine | Planned for v0.4.0 | Stage 4 of the project plan |
 
 ## Installation
@@ -37,11 +41,12 @@ Add the library to `Cargo.toml`:
 
 ```toml
 [dependencies]
-tusi = "0.2"
+tusi = "0.3"
 ```
 
 For local development, clone the repository and build with Rust 1.85 or newer.
-The crate has no third-party dependencies.
+The crate has no third-party runtime dependencies. `proptest` 1.6.0 is a
+dev-dependency for tests only.
 
 ## Quick start
 
@@ -113,6 +118,58 @@ assert_eq!(Matrix::<Rational, 2, 2>::identity() * a, a);
 cargo run --example stage2
 ```
 
+Dynamic-size types use checked methods, because shapes are known only at run
+time and operators cannot return a `Result`:
+
+```rust
+use tusi::{DMatrix, DVector, MathError, Rational};
+
+let i = Rational::from_integer;
+let a = DMatrix::from_row_major(2, 2, vec![i(1), i(2), i(3), i(4)]).unwrap();
+let v = DVector::from_vec(vec![i(5), i(6)]);
+assert_eq!(
+    a.try_mul_vector(&v),
+    Ok(DVector::from_vec(vec![i(17), i(39)]))
+);
+let wrong = DVector::from_vec(vec![i(1)]);
+assert!(matches!(
+    a.try_mul_vector(&wrong),
+    Err(MathError::Domain { operation: "DMatrix::try_mul_vector", .. })
+));
+```
+
+## Approximate numerics
+
+`Float` rejects NaN and infinities and reports overflow, division by zero,
+and domain errors. `Interval` encloses real results with outward rounding by
+one representable value, so an enclosure is always valid but can be a few ulps
+wider than the tightest one.
+
+```rust
+use tusi::numeric::{Float, Interval, PrecisionPolicy};
+use tusi::MathError;
+
+let sum = Float::new(0.1).unwrap().checked_add(Float::new(0.2).unwrap()).unwrap();
+assert!(PrecisionPolicy::DEFAULT.approx_eq(sum.to_f64(), 0.3));
+assert_eq!(
+    Float::new(1.0).unwrap().checked_div(Float::new(0.0).unwrap()),
+    Err(MathError::DivisionByZero)
+);
+
+let a = Interval::new(1.0, 2.0).unwrap();
+let b = Interval::new(3.0, 4.0).unwrap();
+let enclosed = a.checked_add(b).unwrap();
+assert!(enclosed.contains(4.5));
+assert_eq!(
+    a.checked_div(Interval::new(-1.0, 1.0).unwrap()),
+    Err(MathError::DivisionByZero)
+);
+```
+
+```bash
+cargo run --example stage3
+```
+
 ## Algebraic traits
 
 The traits are generic and do not depend on floating-point types. Arithmetic
@@ -143,35 +200,43 @@ requires_ring::<Wrapping<i64>>();
                  │ about_tusi · MathError · traits · re-exports  │
                  └───────────────────────────────────────────────┘
                      │                     │
-        ┌────────────┴────────┐   ┌────────┴──────────────┐
-        │ number              │   │ linear                │
-        │ Rational, Complex   │   │ Vector<T,N>, Matrix   │
-        └─────────────────────┘   └───────────────────────┘
+        ┌────────────┴────────┐   ┌────────┴────────────────────┐
+        │ number              │   │ linear                      │
+        │ Rational, Complex   │   │ Vector, Matrix, DVector,    │
+        │                     │   │ DMatrix                     │
+        └─────────────────────┘   └─────────────────────────────┘
                      │                     │
-                 ┌───┴─────────────────────┴───┐
-                 │ foundation (traits) · error │
-                 └─────────────────────────────┘
+        ┌────────────┴────────┐   ┌────────┴──────────────┐
+        │ numeric             │   │ foundation (traits) · │
+        │ Float, Interval,    │   │ error                 │
+        │ PrecisionPolicy     │   └───────────────────────┘
+        └─────────────────────┘
 ```
 
-Layers: Layer 1 traits are implemented. Layer 3 core number types and static
-vectors and matrices are implemented in v0.2.0. Layers 2 and 4–8 are planned.
-The symbolic engine (Layer 4) will stand alone and will not depend on higher
-layers. Read [`docs/architecture/overview.md`](docs/architecture/overview.md).
+Layers: Layer 1 traits are implemented. Layer 2 numeric infrastructure
+(`Float`, `Interval`, `PrecisionPolicy`) and Layer 3 core number types and
+static and dynamic vectors and matrices are implemented in v0.2.0–v0.3.0.
+Arbitrary-precision integers and the remaining Stage 3 items are next.
+Layers 4–8 are planned. The symbolic engine (Layer 4) will stand alone and
+will not depend on higher layers. Read
+[`docs/architecture/overview.md`](docs/architecture/overview.md).
 
 ## Documentation
 
 - [Architecture overview](docs/architecture/overview.md)
 - Design specifications: [foundation](docs/design/mathematical-foundation.md),
   [number types](docs/design/number-types.md),
-  [linear algebra](docs/design/linear-algebra.md)
+  [linear algebra](docs/design/linear-algebra.md),
+  [numeric infrastructure](docs/design/numeric-infrastructure.md),
+  [dynamic linear algebra](docs/design/dynamic-linear-algebra.md)
 - [Architecture decision records](docs/adr/)
 - [Roadmap and stage status](docs/roadmap.md)
 - Release notes: [v0.1.0](docs/releases/v0.1.0.md),
-  [v0.2.0](docs/releases/v0.2.0.md)
-- Benchmark archive:
-  [baseline](archives/benchmarks/v0.2.0-baseline.txt),
-  [after optimization](archives/benchmarks/v0.2.0-after-optimization.txt),
-  [optimization report](archives/benchmarks/v0.2.0-optimization-report.md)
+  [v0.2.0](docs/releases/v0.2.0.md),
+  [v0.3.0](docs/releases/v0.3.0.md)
+- Benchmark archives under [`archives/benchmarks/`](archives/benchmarks/): the
+  v0.2.0 baseline and optimization, and the v0.3.0 baseline, after data,
+  environment, and [optimization report](archives/benchmarks/v0.3.0-optimization-report.md)
 - [History of Nasir al-Din al-Tusi](docs/history/nasir-al-din-al-tusi.md),
   [sources](docs/history/biography-sources.md), and
   [research notes](docs/history/research-notes.md)
@@ -186,16 +251,18 @@ cargo bench
 ```
 
 `benches/baseline.rs` measures rational arithmetic, complex arithmetic,
-matrix multiplication, vector dot products, and determinants. It has no
-dependency. The v0.2.0 baseline and the result after one optimization are in
+static and dynamic matrix multiplication, vector dot products,
+determinants, float arithmetic, and interval arithmetic. It has no runtime
+dependency. All baseline and after-optimization data are in
 [`archives/benchmarks/`](archives/benchmarks/). The measurements are
 single-run results on a shared 2-vCPU cloud VM. They are indicative, not a
 statistical claim, and there is no external comparison yet.
 
-Measured result of removing the redundant third GCD in
-`Rational::checked_mul`: `rational::mul` 132.8 -> 94.2 ns/op (-29%),
-`rational::div` 116.8 -> 91.6 ns/op (-22%), `complex::mul` 591.1 -> 454.1
-ns/op (-23%).
+Measured v0.3.0 result of direct cross-cancellation in
+`Rational::checked_div`: `rational::div` 93.9 -> 78.1 ns/op (-17%),
+`dmatrix8x8::mul` 59779.7 -> 52827.0 ns/op (-12%). A matrix4x4 outlier
+(+34% on unchanged code in a single run) is recorded in the report and needs
+repeated samples before it can be called a regression.
 
 ## Design principles
 
@@ -231,14 +298,15 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before you open a pull request.
 | --- | --- | --- |
 | **v0.1.0** | Stage 1 | Foundation, `about_tusi`, algebraic trait hierarchy, error model, governance files |
 | **v0.2.0** | Stage 2 | `Rational`, `Complex<T>`, static `Vector` and `Matrix`, baseline benchmarks, one optimization |
-| v0.3.0 | Stage 3 | IEEE 754 infrastructure, interval arithmetic, dynamic sizes, arbitrary-precision interfaces, precision policies |
+| **v0.3.0** | Stage 3 (partial) | `Float`, `Interval`, `PrecisionPolicy`, dynamic `DVector` and `DMatrix`, `proptest` properties, one optimization |
+| v0.3.1 (planned) | Stage 3 (rest) | Arbitrary-precision integers, error-bound type, repeated benchmark samples, external comparison |
 | v0.4.0 | Stage 4 | Symbolic computation engine: expressions, parser, simplification, algebra, calculus, solvers |
 | v0.5.0 | Stage 5 | Mathematical domains: number theory, logic, graphs, geometry, analysis, probability |
 | v0.6.0 | Stages 6–7 | Advanced systems, CPU/SIMD/parallel backends, verification |
 | v0.7.0 | Stage 8 | Ecosystem and publication readiness |
 
 The next engineering task is recorded at the end of
-[`docs/releases/v0.2.0.md`](docs/releases/v0.2.0.md).
+[`docs/releases/v0.3.0.md`](docs/releases/v0.3.0.md).
 
 ## License
 
