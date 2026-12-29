@@ -1,0 +1,11 @@
+rational::new                              200000 iterations        12383991 ns total        61.9 ns/op  checksum=""
+rational::add                              200000 iterations        22272990 ns total       111.4 ns/op  checksum=""
+rational::mul                              200000 iterations        18838747 ns total        94.2 ns/op  checksum=""
+rational::div                              200000 iterations        18317863 ns total        91.6 ns/op  checksum=""
+complex::mul                               100000 iterations        45410102 ns total       454.1 ns/op  checksum=""
+complex::div                               100000 iterations        82903859 ns total       829.0 ns/op  checksum=""
+matrix4x4::mul                               5000 iterations        40433857 ns total      8086.8 ns/op  checksum=""
+matrix8x8::mul                                500 iterations        30337536 ns total     60675.1 ns/op  checksum=""
+vector16::dot                              100000 iterations       227280784 ns total      2272.8 ns/op  checksum=Rational { num: 149600000, den: 3 }
+matrix2x2::determinant                     200000 iterations        47473687 ns total       237.4 ns/op  checksum=Rational { num: -7600000, den: 1 }
+matrix3x3::determinant                     100000 iterations        85876860 ns total       858.8 ns/op  checksum=Rational { num: 0, den: 1 }

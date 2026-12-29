@@ -1,0 +1,27 @@
+{
+  "release": "v0.2.0",
+  "date": "2026-12-29",
+  "command": "cargo bench",
+  "benchmark_source": "benches/baseline.rs",
+  "benchmark_commit": "commit on branch v0.2.0 before the docs and release commits; recorded in archives/benchmarks/v0.2.0-baseline.txt",
+  "environment": {
+    "os": "Linux x86_64 (cloud VM)",
+    "cpu_model": "unknown (not exposed in /proc/cpuinfo by the VM)",
+    "cpu_count": 2,
+    "memory_total": "4194304 kB (4 GiB)",
+    "rustc": "1.101.0 (4fe83d837 2026-12-22)",
+    "cargo": "1.101.0 (6b5fa4792 2026-12-16)",
+    "profile": "bench (release, opt-level 3, debug assertions off)",
+    "dependencies": "none (standard library only)"
+  },
+  "methodology": {
+    "timer": "std::time::Instant around the loop; std::hint::black_box on inputs and outputs",
+    "repetitions": "fixed iteration counts per case; single run per file, no statistical confidence interval",
+    "limitations": "Shared cloud VM with 2 vCPUs. No CPU frequency control, no warm-up loop, no multiple samples. Times are indicative and can vary between runs. Each case runs one operation per iteration with independent inputs so values stay in range. No external library comparison in this release."
+  },
+  "files": [
+    "archives/benchmarks/v0.2.0-baseline.txt",
+    "archives/benchmarks/v0.2.0-after-optimization.txt",
+    "archives/benchmarks/v0.2.0-optimization-report.md"
+  ]
+}
