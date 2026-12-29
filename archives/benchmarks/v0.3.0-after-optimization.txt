@@ -1,0 +1,17 @@
+rational::new                              200000 iterations        12616554 ns total        63.1 ns/op  checksum=""
+rational::add                              200000 iterations        22356726 ns total       111.8 ns/op  checksum=""
+rational::mul                              200000 iterations        19162074 ns total        95.8 ns/op  checksum=""
+rational::div                              200000 iterations        15627209 ns total        78.1 ns/op  checksum=""
+complex::mul                               100000 iterations        44483067 ns total       444.8 ns/op  checksum=""
+complex::div                               100000 iterations        83422326 ns total       834.2 ns/op  checksum=""
+matrix4x4::mul                               5000 iterations        49266650 ns total      9853.3 ns/op  checksum=""
+matrix8x8::mul                                500 iterations        28613109 ns total     57226.2 ns/op  checksum=""
+matrix2x2::determinant                     200000 iterations        53215066 ns total       266.1 ns/op  checksum=Rational { num: -7600000, den: 1 }
+matrix3x3::determinant                     100000 iterations        76108605 ns total       761.1 ns/op  checksum=Rational { num: 0, den: 1 }
+float::add                                 500000 iterations          514141 ns total         1.0 ns/op  checksum=""
+float::mul                                 500000 iterations          455981 ns total         0.9 ns/op  checksum=""
+float::div                                 500000 iterations          804369 ns total         1.6 ns/op  checksum=""
+interval::add                              200000 iterations         1045714 ns total         5.2 ns/op  checksum=""
+interval::mul                              200000 iterations         1671296 ns total         8.4 ns/op  checksum=""
+interval::div                              200000 iterations         2857586 ns total        14.3 ns/op  checksum=""
+dmatrix8x8::mul                               500 iterations        26413496 ns total     52827.0 ns/op  checksum=""
