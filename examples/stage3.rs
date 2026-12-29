@@ -20,14 +20,20 @@ fn main() {
     let a = Interval::new(1.0, 2.0).expect("valid interval");
     let b = Interval::new(3.0, 4.0).expect("valid interval");
     let sum = a.checked_add(b).expect("no overflow");
-    println!("[1, 2] + [3, 4] = {sum}, contains 4.5 = {}", sum.contains(4.5));
+    println!(
+        "[1, 2] + [3, 4] = {sum}, contains 4.5 = {}",
+        sum.contains(4.5)
+    );
 
     let contains_zero = Interval::new(-1.0, 1.0).expect("valid interval");
     println!(
         "[1, 2] / [-1, 1] = {:?}",
         a.checked_div(contains_zero).err()
     );
-    println!("division by zero is reported as: {}", MathError::DivisionByZero);
+    println!(
+        "division by zero is reported as: {}",
+        MathError::DivisionByZero
+    );
 
     let i = Rational::from_integer;
     let m = DMatrix::from_row_major(2, 2, vec![i(1), i(2), i(3), i(4)]).expect("2x2 data");
