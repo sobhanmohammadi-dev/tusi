@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "Tusi: Mathematical Infrastructure"
+message: "If you use this software, please cite it as below."
+type: software
+version: 0.1.0
+date-released: "2026-12-29"
+license: ["MIT", "Apache-2.0"]
+repository-code: "https://github.com/sobhanmohammadi-dev/tusi"
+url: "https://github.com/sobhanmohammadi-dev/tusi"
+abstract: >-
+  Tusi is a Rust library for mathematical infrastructure. It covers exact
+  and approximate arithmetic, algebraic structures, symbolic computation,
+  and numerical methods. The project is named in honor of Nasir al-Din
+  al-Tusi (1201-1274).
+keywords:
+  - mathematics
+  - rust
+  - symbolic computation
+  - numerics
+  - algebra
+authors:
+  - name: "Tusi contributors"
