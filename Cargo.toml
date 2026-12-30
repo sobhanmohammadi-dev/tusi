@@ -35,6 +35,10 @@ harness = false
 name = "comparison"
 harness = false
 
+[[bench]]
+name = "symbolic"
+harness = false
+
 [dependencies]
 
 [dev-dependencies]
