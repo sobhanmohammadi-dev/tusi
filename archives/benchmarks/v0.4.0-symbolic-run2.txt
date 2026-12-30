@@ -1,0 +1,15 @@
+    Finished `bench` profile [optimized] target(s) in 0.09s
+     Running benches/symbolic.rs (target/release/build/tusi/7aa16280d68b8931/out/symbolic-7aa16280d68b8931)
+tusi v0.3.1 symbolic benchmark
+profile: release
+
+symbolic::parse                             20000 iterations       439143131 ns total     21957.2 ns/op  checksum=0
+symbolic::print                             20000 iterations        18860413 ns total       943.0 ns/op  checksum=0
+symbolic::simplify                          10000 iterations       240879252 ns total     24087.9 ns/op  checksum=0
+symbolic::eval_exact                        20000 iterations       252473529 ns total     12623.7 ns/op  checksum=0
+symbolic::differentiate                      5000 iterations       539117453 ns total    107823.5 ns/op  checksum=0
+symbolic::integrate                          5000 iterations       260139405 ns total     52027.9 ns/op  checksum=0
+symbolic::expand                             2000 iterations      2476889253 ns total   1238444.6 ns/op  checksum=0
+symbolic::poly_mul                           2000 iterations      1159916838 ns total    579958.4 ns/op  checksum=0
+symbolic::poly_gcd                           2000 iterations        38313704 ns total     19156.9 ns/op  checksum=0
+symbolic::solve_quadratic                    5000 iterations       464077857 ns total     92815.6 ns/op  checksum=0

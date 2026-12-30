@@ -1,6 +1,6 @@
 [package]
 name = "tusi"
-version = "0.3.1"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Tusi Mathematical Infrastructure: a mathematically rigorous Rust library for exact and symbolic computation."
@@ -33,6 +33,10 @@ harness = false
 
 [[bench]]
 name = "comparison"
+harness = false
+
+[[bench]]
+name = "symbolic"
 harness = false
 
 [dependencies]

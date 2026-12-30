@@ -1,6 +1,6 @@
 # Design specification: symbolic computation engine (v0.4.0)
 
-- Status: Proposed design for Stage 4; no implementation in v0.3.1
+- Status: Approved and implemented in v0.4.0
 - Date: 2026-12-29
 - Stage: 4 (Symbolic Computation Engine)
 
@@ -151,8 +151,9 @@ Context::solve(&equation, symbol) -> Result<SolutionSet, MathError>
   identities.
 - Property tests for polynomial ring laws and derivative linearity.
 - Bounded-resource tests for deeply nested input and expansion bomb inputs.
-- Benchmark cases mirrored in SymPy and SymEngine on the same inputs, with
-  environment, commit hash, median, and spread archived.
+- Symbolic benchmark cases for Tusi and equivalent documented cases in
+  SymPy and SymEngine, with environment, commit hash, median, and spread
+  archived.
 
 ## 10. Release phases
 
@@ -164,3 +165,92 @@ Context::solve(&equation, symbol) -> Result<SolutionSet, MathError>
 
 The first implementation task after v0.3.1 is the expression representation
 and parser, not a full computer algebra system in one step.
+
+## 11. Implementation record (v0.4.0)
+
+The engine is implemented in `tusi::symbolic` with these private modules and
+public re-exports:
+
+- `expr`: `Symbol`, `SymbolAssumptions`, `Function`, canonical `Expr`,
+  `Display`, versioned serialization with prefix `tusi-expr-v1:`.
+- `parse`: tokenizer and recursive-descent parser with `ParseError` and
+  context limits (`Limits`).
+- `eval`: `Value`, `Assignment`, exact rational evaluation and approximate
+  evaluation with `Float` and `ErrorBound`.
+- `simplify`: guarded bottom-up rewriting with a pass limit.
+- `poly`: `Polynomial`, sparse multivariate polynomials over `BigRational`.
+- `calculus`: differentiation, basic integration, substitution, and limits.
+- `solve`: `Equation`, `SolutionSet`, `LinearSystemSolution`, polynomial,
+  rational, and linear-system solving.
+- `mod`: `Context`, `Limits`, re-exports, and the serialization prefix.
+
+Public API differences from the sketch in section 5:
+
+- `Context::parse` returns `Result<Expr, ParseError>` as specified;
+  `ParseError` has `Syntax { position, reason }` and `Limit { position, limit }`
+  forms.
+- `Context::symbol` returns `Result<Expr, MathError>`; `Context::integer`
+  returns `Expr`.
+- `Context::eval` chooses exact mode when the assignment has only exact
+  values or is empty; otherwise it uses approximate mode and returns
+  `Value::Approximate { value, bound }`. `eval_exact` and `eval_approx` are
+  explicit entry points.
+- `Context::solve` takes an `Equation` (`lhs = rhs`) and one symbol.
+- `Context::solve_linear_system`, `Context::limit`, `Context::integrate`,
+  `Context::expand`, `Context::substitute`, and `Context::differentiate`
+  are the calculus and solver entry points.
+
+Implementation limits recorded for this release:
+
+- Canonical numeric power folding is limited to integer exponents with
+  absolute value at most 64. Exact evaluation computes integer exponents up
+  to absolute value 4096. Non-integer rational exponent evaluation and exact
+  transcendental function values other than special values
+  (`sin(0)`, `cos(0)`, `tan(0)`, `exp(0)`, `log(1)`, perfect-square `sqrt`,
+  `abs`) return `MathError::Unsupported`.
+- Canonical product simplification cancels powers formally (`x * x^-1 = 1`).
+  Simplification is equivalent where all divisions and functions are defined;
+  evaluation at a zero base with a negative exponent returns
+  `MathError::DivisionByZero`.
+- Assumption-dependent rules require declared assumptions. They are never
+  guessed from symbol names. Implemented guarded rules include `abs(x)`,
+  `sqrt(x^2)`, `log(exp(x))`, `exp(log(x))`, `log(x^n)` for positive bases,
+  and `log(x*y)` for positive factors.
+- Polynomial GCD, exact division, and factorization operate on univariate
+  polynomials over the rationals. Multivariate GCD and factorization return
+  `MathError::Unsupported`. Factorization extracts `x` powers and all
+  rational linear factors; a remaining factor of degree two or more is
+  returned as one factor and can still be reducible. Irreducible
+  factorization beyond rational linear factors is not implemented.
+- Rational root search is bounded to constant and leading integer
+  coefficient magnitudes at most `10^9` and at most 50,000 tested candidates.
+- Equation solving returns real solutions. Quadratic irrational roots are
+  returned as exact expressions with `sqrt`; higher-degree equations are
+  solved only when rational roots reduce the remainder to degree at most two.
+  Rational equations cancel polynomial factors and exclude values where the
+  original denominator is zero; identities return `AllReals` or
+  `AllRealsExcept`.
+- Linear systems use exact rational Gauss-Jordan elimination. Non-linear
+  equations return `MathError::Unsupported`; underdetermined systems return
+  `LinearSystemSolution::Infinite` without a parameterization.
+- Limits cover rational functions at finite points and at infinity, L'Hopital
+  for finite `0/0` quotients up to 8 steps, and constant expressions. Other
+  limits return `MathError::Unsupported`. One-sided limits are not part of
+  the v0.4.0 API.
+- Integration implements polynomial powers, powers of linear expressions,
+  `1/x`, and `sin`, `cos`, `exp`, `log`, and `sqrt` of linear expressions.
+  Other integrands return `MathError::Unsupported`.
+- Differentiation of `abs` with a non-constant argument and of user-defined
+  functions returns `MathError::Unsupported`.
+- Expansion enforces `max_expansion_terms` during polynomial conversion and
+  returns `MathError::Unsupported { operation: "Context::expand" }` when the
+  limit is exceeded.
+- Approximate evaluation returns conservative absolute error bounds built
+  from rational-to-float conversion, first-order propagation, and upward
+  rounding. The square root bound near zero is rejected when the input bound
+  is nonzero.
+- Benchmarks: Tusi symbolic benchmark in `benches/symbolic.rs`; external
+  script `scripts/benchmark_symbolic.py` runs equivalent documented cases in
+  SymPy and SymEngine when they are installed. Five-run medians, spread,
+  environment, and commit are archived under `archives/benchmarks/`.
+

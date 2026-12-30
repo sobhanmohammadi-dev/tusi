@@ -1,0 +1,153 @@
+{
+  "release": "v0.4.0",
+  "version": "0.4.0",
+  "date": "2026-12-30",
+  "stage": "Stage 4 - Symbolic Computation Engine (complete)",
+  "branch": "v0.4.0",
+  "base": "master 788d87afd83ddf52502e21ffbe9b0a13c185403c (merge of pull request #4 for v0.3.1)",
+  "tag": "v0.4.0",
+  "release_commit": "annotated tag v0.4.0; run: git rev-parse refs/tags/v0.4.0^{commit}",
+  "environment": {
+    "os": "Linux 4.19.0-gvisor x86_64 (cloud VM)",
+    "cpu_model": "unknown (not exposed by the VM)",
+    "cpu_count": 2,
+    "memory_total": "4 GiB",
+    "rustc": "1.101.0 (4fe83d837 2026-12-22)",
+    "cargo": "1.101.0 (6b5fa4792 2026-12-16)",
+    "profile": "dev for tests and docs; bench (release) for benchmarks",
+    "runtime_dependencies": "none",
+    "dev_dependencies": "proptest =1.6.0 for tests; num-rational =0.4.2 and nalgebra =0.33.2 for the external benchmark comparison only",
+    "python_comparison": "Python 3.12.3 virtual environment with SymPy 1.14.0 and SymEngine 0.16.0; script only, not a crate dependency"
+  },
+  "checks": [
+    {
+      "name": "format",
+      "command": "cargo fmt --all --check",
+      "exit_code": 0,
+      "result": "pass"
+    },
+    {
+      "name": "version_policy",
+      "command": "bash scripts/check-version.sh v0.4.0",
+      "exit_code": 0,
+      "result": "pass: tusi 0.4.0 (< 1.0.0)"
+    },
+    {
+      "name": "clippy",
+      "command": "cargo clippy --all-targets --all-features -- -D warnings",
+      "exit_code": 0,
+      "result": "pass, no warnings"
+    },
+    {
+      "name": "tests",
+      "command": "cargo test",
+      "exit_code": 0,
+      "result": "pass",
+      "counts": {
+        "tests/about_tusi.rs": 4,
+        "tests/backend.rs": 4,
+        "tests/bignum.rs": 16,
+        "tests/dynamic_linear.rs": 6,
+        "tests/foundation.rs": 6,
+        "tests/linear.rs": 10,
+        "tests/number.rs": 12,
+        "tests/numeric.rs": 13,
+        "tests/properties.rs": 12,
+        "tests/symbolic.rs": 13,
+        "integration_total": 96,
+        "doc_tests": 125,
+        "failed": 0
+      }
+    },
+    {
+      "name": "documentation",
+      "command": "RUSTDOCFLAGS=\"-D warnings\" cargo doc --no-deps",
+      "exit_code": 0,
+      "result": "pass, no warnings"
+    },
+    {
+      "name": "example",
+      "command": "cargo run --quiet --example stage4",
+      "exit_code": 0,
+      "result": "prints canonical and simplified form, serialization, exact evaluation, derivative, integral, limit, solutions, and expanded polynomial"
+    },
+    {
+      "name": "benchmarks",
+      "command": "5 runs of cargo bench --bench symbolic and 5 runs of scripts/benchmark_symbolic.py",
+      "exit_code": 0,
+      "result": "pass, five-run raw data, environment, and report archived",
+      "files": [
+        "archives/benchmarks/v0.4.0-symbolic-run1.txt",
+        "archives/benchmarks/v0.4.0-symbolic-run2.txt",
+        "archives/benchmarks/v0.4.0-symbolic-run3.txt",
+        "archives/benchmarks/v0.4.0-symbolic-run4.txt",
+        "archives/benchmarks/v0.4.0-symbolic-run5.txt",
+        "archives/benchmarks/v0.4.0-symbolic-python-run1.txt",
+        "archives/benchmarks/v0.4.0-symbolic-python-run2.txt",
+        "archives/benchmarks/v0.4.0-symbolic-python-run3.txt",
+        "archives/benchmarks/v0.4.0-symbolic-python-run4.txt",
+        "archives/benchmarks/v0.4.0-symbolic-python-run5.txt",
+        "archives/benchmarks/v0.4.0-environment.json",
+        "archives/benchmarks/v0.4.0-benchmark-report.md"
+      ]
+    }
+  ],
+  "benchmark_summary_median_ns_per_op": {
+    "symbolic::parse": 21371.0,
+    "symbolic::print": 891.1,
+    "symbolic::simplify": 24087.9,
+    "symbolic::eval_exact": 12875.2,
+    "symbolic::differentiate": 107823.5,
+    "symbolic::integrate": 54026.9,
+    "symbolic::expand": 1238444.6,
+    "symbolic::poly_mul": 594732.7,
+    "symbolic::poly_gcd": 19156.9,
+    "symbolic::solve_quadratic": 83287.0,
+    "sympy::parse": 727682.9,
+    "sympy::differentiate": 508844.5,
+    "sympy::simplify": 16427180.9,
+    "sympy::integrate": 11292529.0,
+    "sympy::expand": 2267255.7,
+    "sympy::poly_gcd": 265486.8,
+    "sympy::solve_quadratic": 1842318.9,
+    "symengine::parse": 11925.3,
+    "symengine::differentiate": 11544.3,
+    "symengine::expand": 158404.8,
+    "note": "Median of 5 process runs on a shared 2-vCPU VM. Wide spread remains; no CPU frequency control. Python comparison includes interpreter overhead and different algorithms; SymEngine 0.16 exposes parse, differentiate, and expand only from these cases. Not a general performance claim."
+  },
+  "external_libraries_compared": {
+    "sympy": "1.14.0 (Python 3.12.3)",
+    "symengine": "0.16.0 (Python 3.12.3)",
+    "scope": "equivalent documented cases; external comparison script only, no crate dependency"
+  },
+  "stage_4_status": {
+    "expression_model": "done (v0.4.0)",
+    "symbols_and_assumptions": "done (v0.4.0)",
+    "parser_and_serialization": "done (v0.4.0)",
+    "evaluation_exact_and_approximate": "done (v0.4.0)",
+    "simplification": "done (v0.4.0)",
+    "polynomial_algebra": "done for sparse multivariate arithmetic, univariate GCD, exact division, rational roots, and rational linear factorization (v0.4.0)",
+    "calculus": "done for differentiation, basic integration, finite/infinite rational limits, and finite 0/0 L'Hopital (v0.4.0)",
+    "solvers": "done for real polynomial/rational equations with exact quadratic irrational roots and exact linear systems (v0.4.0)",
+    "resource_limits": "done (v0.4.0)",
+    "benchmarks": "done: five-run symbolic suite and SymPy/SymEngine comparison (v0.4.0)"
+  },
+  "known_limitations": [
+    "Polynomial GCD, exact division, and factorization are univariate over the rationals; multivariate GCD/factorization returns MathError::Unsupported; a remaining higher-degree factor may be reducible.",
+    "Rational root search is bounded to coefficient magnitudes at most 10^9 and 50,000 candidates.",
+    "Exact evaluation supports integer exponents up to absolute value 4096 and special exact function values only; non-integer rational exponents and general exact transcendental values return MathError::Unsupported.",
+    "Canonical product simplification cancels powers formally (x * x^-1 = 1); simplification is equivalent where all divisions and functions are defined.",
+    "Equation solving returns real solutions; higher-degree equations are solved only when rational roots reduce the remainder to degree at most two.",
+    "Limits cover rational functions, finite 0/0 L'Hopital up to 8 steps, and constant expressions; one-sided and general series limits are not implemented.",
+    "Integration covers polynomial powers, linear-expression powers, 1/x, and sin/cos/exp/log/sqrt of linear expressions.",
+    "Differentiation of abs with a non-constant argument and of user-defined functions is unsupported.",
+    "Approximate evaluation returns conservative absolute error bounds; the sqrt bound near zero is rejected when the input bound is nonzero.",
+    "Benchmarks are on a shared VM with wide spread; the Python comparison includes interpreter overhead and SymEngine 0.16 exposes only parse, differentiate, and expand from the compared cases.",
+    "GitHub Actions workflows were not run in this session. The same checks passed locally."
+  ],
+  "remote": {
+    "branch_pushed": "verified after push; see final report",
+    "tag_pushed": "see final report",
+    "pull_request": "opened into master from v0.4.0"
+  }
+}

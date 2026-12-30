@@ -1,0 +1,53 @@
+{
+  "release": "v0.4.0",
+  "date": "2026-12-30",
+  "commands": [
+    "cargo bench --bench symbolic (5 runs)",
+    "/tmp/symvenv/bin/python scripts/benchmark_symbolic.py (5 runs)"
+  ],
+  "benchmark_sources": [
+    "benches/symbolic.rs",
+    "scripts/benchmark_symbolic.py"
+  ],
+  "implementation_commit": "b5babdbd417fa554d7b3f125f17c7aa714b06e75",
+  "environment": {
+    "os": "Linux 4.19.0-gvisor x86_64 (cloud VM)",
+    "cpu_model": "unknown (not exposed by the VM)",
+    "cpu_count": 2,
+    "memory_total": "4 GiB",
+    "rustc": "1.101.0 (4fe83d837 2026-12-22)",
+    "cargo": "1.101.0 (6b5fa4792 2026-12-16)",
+    "profile": "bench (release, opt-level 3, debug assertions off)",
+    "python": "3.12.3 (virtual environment outside the repository)",
+    "python_libraries": {
+      "sympy": "1.14.0",
+      "symengine": "0.16.0"
+    },
+    "runtime_dependencies": "none",
+    "benchmark_dev_dependencies": {
+      "proptest": "=1.6.0",
+      "num-rational": "=0.4.2 (std, no default features)",
+      "nalgebra": "=0.33.2 (std, no default features)"
+    }
+  },
+  "methodology": {
+    "timer": "std::time::Instant around the loop for Tusi; time.perf_counter_ns around the loop for Python",
+    "repetitions": "fixed iteration counts per case; 5 independent process runs per benchmark",
+    "summary": "median of 5 runs; min and max; spread = (max - min) / median * 100",
+    "limitations": "Shared 2-vCPU cloud VM without CPU frequency control or isolation. Python comparison includes interpreter overhead and uses different data structures and algorithms. SymEngine 0.16 exposes parse, differentiate, and expand only from the compared operations; it does not expose simplify, integrate, gcd, or solve. Tusi symbolic results are medians from the Tusi benchmark binary; external results are from a separate Python process."
+  },
+  "files": [
+    "archives/benchmarks/v0.4.0-symbolic-run1.txt",
+    "archives/benchmarks/v0.4.0-symbolic-run2.txt",
+    "archives/benchmarks/v0.4.0-symbolic-run3.txt",
+    "archives/benchmarks/v0.4.0-symbolic-run4.txt",
+    "archives/benchmarks/v0.4.0-symbolic-run5.txt",
+    "archives/benchmarks/v0.4.0-symbolic-python-run1.txt",
+    "archives/benchmarks/v0.4.0-symbolic-python-run2.txt",
+    "archives/benchmarks/v0.4.0-symbolic-python-run3.txt",
+    "archives/benchmarks/v0.4.0-symbolic-python-run4.txt",
+    "archives/benchmarks/v0.4.0-symbolic-python-run5.txt",
+    "archives/benchmarks/v0.4.0-environment.json",
+    "archives/benchmarks/v0.4.0-benchmark-report.md"
+  ]
+}

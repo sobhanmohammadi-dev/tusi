@@ -11,11 +11,11 @@ geometric device now called the Tusi couple, and directed the Maragha
 Observatory. Tusi the library follows the same priorities: precision,
 breadth, and careful reasoning.
 
-> **Status:** early development, version **0.3.1**. The project stays in the
-> `0.x.y` series. This release completes Stage 1, Stage 2, and Stage 3. See
-> the [roadmap](docs/roadmap.md) for Stage 4 and later stages.
+> **Status:** early development, version **0.4.0**. The project stays in the
+> `0.x.y` series. This release completes Stages 1 through 4. See
+> the [roadmap](docs/roadmap.md) for Stage 5 and later stages.
 
-## Features in v0.3.1
+## Features in v0.4.0
 
 | Area | Status | Notes |
 | --- | --- | --- |
@@ -35,8 +35,12 @@ breadth, and careful reasoning.
 | `BigRational` | Implemented (v0.3.1) | Exact rational over `BigInt`; `Field`; checked conversion to `Rational` |
 | `ErrorBound` | Implemented (v0.3.1) | Conservative absolute error bound for reporting |
 | `CpuBackend<T>`, `ScalarBackend` | Implemented (v0.3.1) | CPU backend trait layer and portable scalar reference |
-| `proptest` property tests | Implemented (v0.3.0, extended v0.3.1) | Dev-dependency only; 10 properties |
-| Symbolic engine | Planned for v0.4.0 | Stage 4 of the project plan; design recorded |
+| `symbolic::Expr`, `Symbol`, assumptions | Implemented (v0.4.0) | Canonical expressions, guarded rules, declared symbol domains |
+| `symbolic::Context`, parser, serialization | Implemented (v0.4.0) | Bounded parser, `ParseError`, `tusi-expr-v1:` format, `Limits` |
+| Symbolic evaluation | Implemented (v0.4.0) | Exact `BigRational`; approximate `Float` with `ErrorBound` |
+| `symbolic::Polynomial` | Implemented (v0.4.0) | Sparse multivariate polynomial ring; univariate GCD, roots, partial factorization |
+| Calculus and solvers | Implemented (v0.4.0) | Derivatives, basic integrals, basic limits, real polynomial/rational equations, linear systems |
+| `proptest` property tests | Implemented (v0.3.0, extended v0.4.0) | Dev-dependency only; 12 properties |
 
 ## Installation
 
@@ -44,13 +48,15 @@ Add the library to `Cargo.toml`:
 
 ```toml
 [dependencies]
-tusi = "0.3"
+tusi = "0.4"
 ```
 
 For local development, clone the repository and build with Rust 1.85 or newer.
 The crate has no third-party runtime dependencies. `proptest` 1.6.0 is a
 dev-dependency for tests only. `num-rational` 0.4.2 and `nalgebra` 0.33.2 are
-dev-dependencies for the external benchmark comparison only.
+dev-dependencies for the external benchmark comparison only. SymPy and
+SymEngine are optional external tools used by `scripts/benchmark_symbolic.py`;
+they are not crate dependencies.
 
 ## Quick start
 
@@ -220,6 +226,53 @@ assert_eq!(w.as_slice(), &[i(17), i(39)]);
 cargo run --example stage3_complete
 ```
 
+## Symbolic engine
+
+`tusi::symbolic` adds canonical symbolic expressions, a bounded parser,
+symbol assumptions, exact and approximate evaluation, guarded simplification,
+sparse polynomial algebra, calculus, and equation solvers. Expressions print
+as canonical text and serialize with the `tusi-expr-v1:` prefix.
+
+```rust
+use tusi::symbolic::{Assignment, Context, Equation, LimitPoint, Symbol, SymbolAssumptions};
+use tusi::BigRational;
+
+let ctx = Context::new().with_assumptions(
+    Symbol::new("x").unwrap(),
+    SymbolAssumptions::new().with_positive(),
+);
+let x = Symbol::new("x").unwrap();
+
+let expr = ctx.parse("x^2 + 2*x + 1").unwrap();
+assert_eq!(ctx.differentiate(&expr, &x).unwrap().to_string(), "2 + 2*x");
+assert_eq!(ctx.simplify(&ctx.parse("sqrt(x^2)").unwrap()).to_string(), "x");
+
+let value = ctx
+    .eval(&expr, &Assignment::new().with_exact(x.clone(), BigRational::from_integer(3)))
+    .unwrap();
+assert_eq!(value.exact(), Some(&BigRational::from_integer(16)));
+
+let equation = Equation::new(ctx.parse("x^2 - 4").unwrap(), ctx.integer(0));
+let solutions = ctx.solve(&equation, &x).unwrap();
+assert_eq!(solutions.solutions().unwrap().len(), 2);
+
+let limit = ctx
+    .limit(&ctx.parse("(x^2 - 1)/(x - 1)").unwrap(), &x, &LimitPoint::Finite(BigRational::ONE))
+    .unwrap();
+assert_eq!(limit, tusi::symbolic::LimitResult::Finite(tusi::symbolic::Expr::integer(2)));
+```
+
+`Context` limits protect parsing, expansion, and simplification. Polynomial
+GCD and factorization are exact for univariate polynomials over the
+rationals; general multivariate GCD/factorization, higher-degree equations
+that do not reduce to degree at most two, and general limits return
+`MathError::Unsupported`. The design and implementation record is in
+[`docs/design/symbolic-engine.md`](docs/design/symbolic-engine.md).
+
+```bash
+cargo run --example stage4
+```
+
 ## Algebraic traits
 
 The traits are generic and do not depend on floating-point types. Arithmetic
@@ -246,6 +299,7 @@ requires_ring::<Wrapping<i64>>();
 
 ```text
                  ┌───────────────────────────────────────────────┐
+ ┌───────────────────────────────────────────────┐
                  │                 tusi (root)                   │
                  │ about_tusi · MathError · traits · re-exports  │
                  └───────────────────────────────────────────────┘
@@ -261,7 +315,12 @@ requires_ring::<Wrapping<i64>>();
         │ Float, Interval,    │   │ CpuBackend, ScalarBackend   │
         │ PrecisionPolicy,    │   └─────────────────────────────┘
         │ ErrorBound          │   ┌─────────────────────────────┐
-        └─────────────────────┘   │ foundation (traits) · error │
+        └─────────────────────┘   │ symbolic                    │
+                     │            │ Expr, Context, Polynomial,  │
+                     └────────────│ calculus, solvers           │
+                                  └─────────────────────────────┘
+                                  ┌─────────────────────────────┐
+                                  │ foundation (traits) · error │
                                   └─────────────────────────────┘
 ```
 
@@ -270,8 +329,8 @@ Layers: Layer 1 traits are implemented. Layer 2 numeric infrastructure
 types (including `BigInt` and `BigRational`) and static and dynamic vectors
 and matrices are implemented in v0.2.0–v0.3.1. The `CpuBackend` trait layer is
 the execution boundary for later SIMD and parallel backends. Stage 4 (the
-symbolic engine) is designed in `docs/design/symbolic-engine.md` and is next.
-Layers 5–8 are planned. Read
+symbolic engine, `tusi::symbolic`) is implemented in v0.4.0. Layers 5–8 are
+planned. Read
 [`docs/architecture/overview.md`](docs/architecture/overview.md).
 
 ## Documentation
@@ -289,12 +348,14 @@ Layers 5–8 are planned. Read
 - Release notes: [v0.1.0](docs/releases/v0.1.0.md),
   [v0.2.0](docs/releases/v0.2.0.md),
   [v0.3.0](docs/releases/v0.3.0.md),
-  [v0.3.1](docs/releases/v0.3.1.md)
+  [v0.3.1](docs/releases/v0.3.1.md),
+  [v0.4.0](docs/releases/v0.4.0.md)
 - Benchmark archives under [`archives/benchmarks/`](archives/benchmarks/): the
   v0.2.0 baseline and optimization, the v0.3.0 baseline, after data,
-  environment, and optimization report, and the v0.3.1 five-run sampling,
-  external comparison, environment, and
-  [benchmark report](archives/benchmarks/v0.3.1-benchmark-report.md)
+  environment, and optimization report, the v0.3.1 five-run sampling,
+  external comparison, environment, and benchmark report, and the v0.4.0
+  symbolic five-run sampling, SymPy/SymEngine comparison, environment, and
+  [benchmark report](archives/benchmarks/v0.4.0-benchmark-report.md)
 - [History of Nasir al-Din al-Tusi](docs/history/nasir-al-din-al-tusi.md),
   [sources](docs/history/biography-sources.md), and
   [research notes](docs/history/research-notes.md)
@@ -314,19 +375,28 @@ float and interval arithmetic, big integer and big rational arithmetic, and
 sparse matrix multiplication. It has no runtime dependency.
 `benches/comparison.rs` compares rational arithmetic with `num-rational` and
 static matrix multiplication with `nalgebra` on equivalent exact inputs; both
-are benchmark-only dev-dependencies.
+are benchmark-only dev-dependencies. `benches/symbolic.rs` measures symbolic
+parsing, printing, simplification, exact evaluation, differentiation,
+integration, expansion, polynomial multiplication and GCD, and quadratic
+solving with no dependency. `scripts/benchmark_symbolic.py` runs equivalent
+documented cases in SymPy and SymEngine when they are installed in a Python
+environment; the comparison includes Python interpreter overhead.
 
-All data are in [`archives/benchmarks/`](archives/benchmarks/). v0.3.1 runs
-each benchmark binary five times and records median, minimum, maximum, and
-spread in [the benchmark report](archives/benchmarks/v0.3.1-benchmark-report.md).
+All data are in [`archives/benchmarks/`](archives/benchmarks/). v0.4.0 runs
+the symbolic benchmark and the Python comparison five times and records
+median, minimum, maximum, and spread in
+[the v0.4.0 benchmark report](archives/benchmarks/v0.4.0-benchmark-report.md).
 The measurements are on a shared 2-vCPU cloud VM with no frequency control;
 spread is still large for some cases. In that environment Tusi median
-rational arithmetic was faster than `num-rational` (add about 9%, mul about
-32%, div about 49%), and Tusi static matrix multiplication was faster than
-`nalgebra` over `Ratio<i128>` (4x4 about 63%, 8x8 about 66%). On a sparse
-8x8 input (18 nonzero entries), a zero-skipping loop was about 68% faster
-than the dense loop; it is recorded as an experiment and is not the default.
-The v0.3.0 single-run optimization record remains in the archive.
+symbolic parse was 21.4 us/op, differentiate 107.8 us/op, expand 1.24 ms/op,
+and quadratic solve 83.3 us/op. SymPy 1.14.0 measured 727.7 us/op,
+508.8 us/op, 2.27 ms/op, and 1.84 ms/op on the equivalent cases; SymEngine
+0.16.0 measured 11.9 us/op parse, 11.5 us/op differentiate, and 158.4 us/op
+expand. These are cross-language, cross-algorithm comparisons, not a claim
+that the implementations are equal. The v0.3.1 rational/matrix
+[benchmark report](archives/benchmarks/v0.3.1-benchmark-report.md) and the
+v0.3.0 single-run optimization record remain in the archive; those suites
+are unchanged in v0.4.0.
 
 ## Design principles
 
@@ -364,13 +434,13 @@ Read [`CONTRIBUTING.md`](CONTRIBUTING.md) before you open a pull request.
 | **v0.2.0** | Stage 2 | `Rational`, `Complex<T>`, static `Vector` and `Matrix`, baseline benchmarks, one optimization |
 | **v0.3.0** | Stage 3 (partial) | `Float`, `Interval`, `PrecisionPolicy`, dynamic `DVector` and `DMatrix`, `proptest` properties, one optimization |
 | **v0.3.1** | Stage 3 (complete) | `BigInt`, `BigRational`, `ErrorBound`, `CpuBackend` layer, five-run benchmark sampling, external comparison, sparse experiment |
-| v0.4.0 | Stage 4 | Symbolic computation engine: expressions, parser, simplification, algebra, calculus, solvers |
+| **v0.4.0** | Stage 4 (complete) | Symbolic engine: canonical expressions, bounded parser, evaluation, simplification, polynomial algebra, calculus, solvers, benchmarks |
 | v0.5.0 | Stage 5 | Mathematical domains: number theory, logic, graphs, geometry, analysis, probability |
 | v0.6.0 | Stages 6–7 | Advanced systems, CPU/SIMD/parallel backends, verification |
 | v0.7.0 | Stage 8 | Ecosystem and publication readiness |
 
 The next engineering task is recorded at the end of
-[`docs/releases/v0.3.1.md`](docs/releases/v0.3.1.md).
+[`docs/releases/v0.4.0.md`](docs/releases/v0.4.0.md).
 
 ## License
 
