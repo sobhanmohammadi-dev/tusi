@@ -3,6 +3,7 @@
 use proptest::prelude::*;
 
 use tusi::numeric::{ErrorBound, Interval};
+use tusi::symbolic::{Context, Polynomial, Symbol};
 use tusi::{BigInt, BigRational, DMatrix, DVector, Rational, Zero};
 
 fn rational_strategy() -> impl Strategy<Value = Rational> {
@@ -206,6 +207,81 @@ proptest! {
         let approx = exact + delta;
         let bound = ErrorBound::new((approx - exact).abs() + margin).unwrap();
         prop_assert!(bound.contains(approx, exact));
+    }
+}
+
+fn symbolic_poly_strategy() -> impl Strategy<Value = Polynomial> {
+    (-4_i32..=4, -4_i32..=4, -4_i32..=4, -4_i32..=4).prop_map(|(a, b, c, d)| {
+        let ctx = Context::new();
+        let text = format!("({a}) + ({b})*x + ({c})*x^2 + ({d})*y");
+        Polynomial::from_expr(&ctx.parse(&text).expect("valid polynomial")).expect("polynomial")
+    })
+}
+
+proptest! {
+    #[test]
+    fn polynomial_ring_laws(
+        a in symbolic_poly_strategy(),
+        b in symbolic_poly_strategy(),
+        c in symbolic_poly_strategy(),
+    ) {
+        prop_assert_eq!(a.clone() + b.clone(), b.clone() + a.clone());
+        prop_assert_eq!(a.clone() * b.clone(), b.clone() * a.clone());
+        prop_assert_eq!(
+            (a.clone() + b.clone()) + c.clone(),
+            a.clone() + (b.clone() + c.clone())
+        );
+        prop_assert_eq!(
+            a.clone() * (b.clone() + c.clone()),
+            a.clone() * b.clone() + a.clone() * c.clone()
+        );
+        prop_assert_eq!(a.clone() - a.clone(), Polynomial::zero());
+        prop_assert_eq!(
+            a.clone() * Polynomial::constant(BigRational::ONE),
+            a.clone()
+        );
+    }
+
+    #[test]
+    fn derivative_linearity_and_product_rule(
+        a in -5_i32..=5,
+        b in -5_i32..=5,
+        c in -5_i32..=5,
+        d in -5_i32..=5,
+        e in -5_i32..=5,
+    ) {
+        let ctx = Context::new();
+        let x = Symbol::new("x").expect("valid symbol");
+        let p = ctx
+            .parse(&format!("{a} + ({b})*x + ({c})*x^2"))
+            .expect("valid p");
+        let q = ctx
+            .parse(&format!("{d} + ({e})*x^3"))
+            .expect("valid q");
+        let dp = ctx.differentiate(&p, &x).expect("differentiable");
+        let dq = ctx.differentiate(&q, &x).expect("differentiable");
+        let sum = ctx
+            .parse(&format!("({p}) + ({q})"))
+            .expect("valid sum");
+        let expected_sum = ctx
+            .parse(&format!("({dp}) + ({dq})"))
+            .expect("valid derivative sum");
+        prop_assert_eq!(
+            ctx.differentiate(&sum, &x).expect("differentiable"),
+            ctx.simplify(&expected_sum)
+        );
+        let product = ctx.parse(&format!("({p}) * ({q})")).expect("valid product");
+        let expected_product = ctx
+            .parse(&format!("({dp}) * ({q}) + ({p}) * ({dq})"))
+            .expect("valid product rule");
+        prop_assert_eq!(
+            ctx.differentiate(&product, &x).expect("differentiable"),
+            ctx.simplify(&expected_product)
+        );
+        prop_assert_eq!(
+            ctx.simplify(&sum),
+            ctx.simplify(&ctx.simplify(&sum))
+        );
     }
 }
 

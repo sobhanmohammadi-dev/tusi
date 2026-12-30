@@ -4,7 +4,7 @@
 //! honor of Nasir al-Din al-Tusi (1201-1274), the Persian polymath who
 //! worked in mathematics, astronomy, philosophy, and theology.
 //!
-//! This release (v0.3.0, Stage 3: Computational Infrastructure) contains:
+//! This release (v0.4.0, Stage 4: Symbolic Computation Engine) contains:
 //!
 //! - [`about_tusi`], which returns an embedded English biography of the
 //!   scholar.
@@ -19,9 +19,15 @@
 //! - Dynamic-size linear types [`DVector`] and [`DMatrix`] with checked
 //!   shapes, and the CPU backend layer [`CpuBackend`] with its reference
 //!   implementation [`ScalarBackend`].
+//! - The symbolic computation engine in [`symbolic`]: canonical expressions,
+//!   symbols and assumptions, a bounded parser and versioned serialization,
+//!   exact and approximate evaluation, guarded simplification, sparse
+//!   polynomial algebra, differentiation, integration, limits, equation
+//!   solvers, and linear-system solvers.
 //!
-//! Future releases add a symbolic computation engine and the later stages
-//! described in the roadmap. See `docs/roadmap.md`.
+//! Future releases add the mathematical domains, advanced systems, hardware
+//! backends, and ecosystem layers described in the roadmap. See
+//! `docs/roadmap.md`.
 //!
 //! # Quick start
 //!
@@ -60,6 +66,7 @@ mod foundation;
 pub mod linear;
 pub mod number;
 pub mod numeric;
+pub mod symbolic;
 
 pub use backend::{CpuBackend, ScalarBackend};
 pub use biography::about_tusi;
@@ -71,3 +78,7 @@ pub use foundation::{
 pub use linear::{DMatrix, DVector, Matrix, Vector};
 pub use number::{BigInt, BigRational, Complex, ParseBigIntError, Rational};
 pub use numeric::{ErrorBound, Float, Interval, PrecisionPolicy};
+pub use symbolic::{
+    Assignment, Context, Equation, Expr, Function, LimitPoint, LimitResult, LinearSystemSolution,
+    ParseError, Polynomial, SolutionSet, Symbol, SymbolAssumptions, Value,
+};

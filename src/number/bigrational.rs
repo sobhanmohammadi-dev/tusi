@@ -1,5 +1,6 @@
 //! Exact rational numbers over arbitrary-precision integers.
 
+use core::cmp::Ordering;
 use core::fmt;
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
@@ -259,6 +260,23 @@ impl BigRational {
         let d1 = self.den.checked_div(&g2).expect("nonzero gcd");
         let d2 = rhs.den.checked_div(&g2).expect("nonzero gcd");
         Self::new(n1 * d2, d1 * n2).map_err(|_| MathError::DivisionByZero)
+    }
+}
+
+impl PartialOrd for BigRational {
+    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
+        Some(self.cmp(other))
+    }
+}
+
+impl Ord for BigRational {
+    /// Compares two rationals by cross multiplication.
+    ///
+    /// Cost: `O(n + m)` big-integer operations for the two products.
+    fn cmp(&self, other: &Self) -> Ordering {
+        let left = self.num.clone() * other.den.clone();
+        let right = other.num.clone() * self.den.clone();
+        left.cmp(&right)
     }
 }
 
