@@ -1,7 +1,7 @@
 # Roadmap and status
 
 This document tracks the stages from the project plan and the state of each
-stage. The latest release is **v0.3.1**, which completes Stage 3.
+stage. The latest release is **v0.4.0**, which completes Stage 4.
 
 ## Stage status
 
@@ -10,39 +10,28 @@ stage. The latest release is **v0.3.1**, which completes Stage 3.
 | 1 | Mathematical Foundation | Complete | v0.1.0 |
 | 2 | Core Mathematical Structures | Complete: `Rational`, `Complex`, static `Vector` and `Matrix`, dynamic types | v0.2.0 |
 | 3 | Computational Infrastructure | **Complete**: approximate numerics, `BigInt`/`BigRational`, `ErrorBound`, dynamic linear types, `CpuBackend` layer, property tests, repeated benchmarks, external comparison | v0.3.0 (partial), v0.3.1 (complete) |
-| 4 | Symbolic Computation Engine | Designed; implementation next | planned v0.4.0 |
-| 5 | Mathematical Domains | Not started | planned |
+| 4 | Symbolic Computation Engine | **Complete**: canonical expressions, assumptions, bounded parser and serialization, exact/approximate evaluation, guarded simplification, sparse polynomial algebra, calculus, solvers, benchmarks | v0.4.0 |
+| 5 | Mathematical Domains | Not started; next | planned v0.5.0 |
 | 6 | Advanced Mathematical Systems | Not started | planned |
 | 7 | Hardware Acceleration and Verification | Not started; Stage 3 `CpuBackend` layer is the interface boundary | planned |
 | 8 | Ecosystem and GitHub Release Preparation | Partially: repository, CI, licenses, README | planned |
 
-## Stage 3 outputs (complete in v0.3.1)
+## Stage 4 outputs (complete in v0.4.0)
 
-| Stage 3 scope item | State |
+| Stage 4 scope item | State |
 | --- | --- |
-| Floating-point computation infrastructure | Done: `Float` (v0.3.0) |
-| Interval arithmetic infrastructure | Done: `Interval` (v0.3.0) |
-| Precision policies | Done: `PrecisionPolicy` (v0.3.0) |
-| Numerical error measurement and reporting | Done: `ErrorBound` (v0.3.1) |
-| Arbitrary-precision computation interfaces | Done: `BigInt`, `BigRational`, checked conversions (v0.3.1) |
-| Memory and allocation strategies | Documented in design specs; no custom allocator |
-| CPU execution infrastructure | Done: `CpuBackend<T>` and `ScalarBackend` (v0.3.1) |
-| SIMD, GPU, parallel interfaces | Deferred to Stage 7 as planned; trait layer is ready |
-| Stability and reproducibility policies | Done: five-run medians, spread, environment, and commit archived (v0.3.1) |
-| Baseline benchmarks and external comparison | Done: baseline, `num-rational`, `nalgebra`, sparse experiment (v0.3.1) |
-| `proptest` property tests | Done: 10 properties (v0.3.0, extended v0.3.1) |
+| Expression representation and canonical ordering | Done: `Expr`, `Symbol`, `SymbolAssumptions`, `Function`; canonical private variants |
+| Expression input/output and serialization | Done: bounded parser with `ParseError`, canonical `Display`, `tusi-expr-v1:` serialization |
+| Exact and approximate evaluation | Done: `BigRational` exact mode, `Float` + `ErrorBound` approximate mode |
+| Simplification and term rewriting | Done: guarded bottom-up passes with assumption checks and pass limit |
+| Assumptions about symbols | Done: complex, real, rational, integer, positive, negative, nonzero |
+| Resource limits | Done: input length, token count, depth, node count, expansion terms, simplification passes |
+| Polynomial algebra | Done: sparse multivariate polynomials, univariate GCD and exact division, rational roots, partial rational factorization; multivariate GCD/factorization and irreducible higher-degree factorization unsupported |
+| Calculus | Done: differentiation, basic integration, finite/infinite rational limits, finite `0/0` L'Hopital; one-sided and general series limits unsupported |
+| Equation solvers | Done: polynomial and rational equations over the reals, exact rational roots, quadratic irrational roots, exact linear-system solver; higher-degree equations need reduction to degree at most two |
+| Benchmarks against SymPy and SymEngine | Done: `benches/symbolic.rs`, `scripts/benchmark_symbolic.py`, five-run medians/spread archived; SymEngine 0.16 exposes parse, differentiate, and expand only |
 
 ## Planned releases
-
-### v0.4.0 — Symbolic Computation Engine (Stage 4)
-
-The design is recorded in
-[`docs/design/symbolic-engine.md`](design/symbolic-engine.md) before any code.
-The first implementation task is expression representation, parser, printer,
-evaluation, assumptions, resource limits, and basic simplification. Later in
-Stage 4: polynomial algebra, calculus, equation solvers, serialization
-versioning, benchmarks against SymPy and SymEngine. The engine must be
-complete before Stage 5 starts.
 
 ### v0.5.0 — Mathematical Domains (Stage 5)
 
@@ -61,7 +50,7 @@ publication preparation. The version stays below `1.0.0`.
 
 ## Continuation record
 
-The next task is to start the next version branch from `master` after the
-v0.3.1 pull request merges, and implement Stage 4 according to
-[`docs/design/symbolic-engine.md`](design/symbolic-engine.md). See the end of
-[`docs/releases/v0.3.1.md`](releases/v0.3.1.md).
+The next task is to start branch `v0.5.0` from `master` after the v0.4.0 pull
+request merges, and implement Stage 5 (Mathematical Domains) according to the
+project plan. The Stage 4 record and next-task notes are in
+[`docs/releases/v0.4.0.md`](releases/v0.4.0.md).

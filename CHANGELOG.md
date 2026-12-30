@@ -9,6 +9,86 @@ version at or above `1.0.0` is permitted during development.
 
 No unreleased changes.
 
+## [0.4.0] - 2026-12-30
+
+Stage 4 completion. Adds the symbolic computation engine in
+`tusi::symbolic` with canonical expressions, symbols and assumptions, a
+bounded parser and versioned serialization, exact and approximate
+evaluation, guarded simplification, sparse polynomial algebra, calculus,
+equation solvers, linear-system solvers, tests, benchmarks, and external
+SymPy/SymEngine comparison.
+
+### Added
+
+- `tusi::symbolic::Expr`, `Symbol`, `SymbolAssumptions`, and `Function`:
+  canonical expressions with flattened sorted sums and products, combined
+  like terms and powers, exact numeric folding, canonical `Display`, and
+  versioned `serialize` with prefix `tusi-expr-v1:`.
+- `tusi::symbolic::Context` and `Limits`: parsing, deserialization,
+  assumptions, exact and approximate evaluation, simplification, expansion,
+  substitution, differentiation, integration, limits, equation solving, and
+  linear-system solving, with input length, token, depth, node, expansion
+  term, and simplification pass limits.
+- `tusi::symbolic::ParseError` with syntax position/reason and limit
+  variants.
+- `tusi::symbolic::Value` and `Assignment`: exact rational evaluation and
+  approximate evaluation with `Float` and `ErrorBound` propagation.
+- `tusi::symbolic::Polynomial`: sparse multivariate polynomials over
+  `BigRational` with addition, subtraction, multiplication, negation,
+  degrees, expansion, univariate exact division, univariate GCD, rational
+  roots, and partial factorization.
+- `Context::differentiate`, `Context::integrate`, `Context::limit`,
+  `Context::substitute`, `Context::solve`, and `Context::solve_linear_system`,
+  with `Equation`, `SolutionSet`, `LimitPoint`, `LimitResult`, and
+  `LinearSystemSolution`.
+- `BigRational` now implements `PartialOrd` and `Ord` by exact cross
+  multiplication.
+- Tests: `tests/symbolic.rs` (13 tests), two new polynomial and derivative
+  properties in `tests/properties.rs` (12 properties total), and 12 new doc
+  tests.
+- `examples/stage4.rs`, `benches/symbolic.rs`, and
+  `scripts/benchmark_symbolic.py`; five-run symbolic baseline and external
+  SymPy 1.14.0 / SymEngine 0.16.0 comparison archives.
+- Design implementation record in `docs/design/symbolic-engine.md` and
+  ADR-0010.
+- Release notes `docs/releases/v0.4.0.md` and archive
+  `archives/releases/v0.4.0.json`.
+
+### Changed
+
+- Package version is now `0.4.0`.
+- `lib.rs` adds `pub mod symbolic` and root re-exports for `Assignment`,
+  `Context`, `Equation`, `Expr`, `Function`, `LinearSystemSolution`,
+  `LimitPoint`, `LimitResult`, `ParseError`, `Polynomial`, `SolutionSet`,
+  `Symbol`, `SymbolAssumptions`, and `Value`.
+- README, roadmap, architecture overview, lib docs, and citation metadata
+  describe the completed Stage 4 symbolic engine and the next Stage 5.
+
+### Known limitations
+
+- Polynomial GCD, exact division, and factorization are univariate over the
+  rationals; multivariate GCD and factorization return
+  `MathError::Unsupported`. Factorization extracts rational linear factors;
+  a remaining higher-degree factor may still be reducible.
+- Exact evaluation supports integer exponents up to absolute value 4096 and
+  special exact function values only. Non-integer rational exponent
+  evaluation and general exact transcendental values return
+  `MathError::Unsupported`.
+- Canonical product simplification cancels powers formally (`x * x^-1 = 1`);
+  simplification is equivalent where all divisions and functions are defined.
+- Equation solving returns real solutions. Higher-degree equations are
+  solved only when rational roots reduce the remainder to degree at most two.
+- Limits cover rational functions at finite points and infinity, finite
+  `0/0` L'Hopital quotients up to 8 steps, and constant expressions.
+  One-sided limits and general series methods are not implemented.
+- Integration implements polynomial powers, powers of linear expressions,
+  `1/x`, and `sin`, `cos`, `exp`, `log`, and `sqrt` of linear expressions.
+- Differentiation of `abs` with a non-constant argument and of user-defined
+  functions is unsupported.
+- Benchmarks remain on a shared 2-vCPU VM with large spread; the Python
+  comparison includes interpreter overhead and SymEngine 0.16 exposes only
+  parse, differentiate, and expand from the compared cases.
+
 ## [0.3.1] - 2026-12-29
 
 Stage 3 completion. Adds arbitrary-precision integers and rationals, a
@@ -209,7 +289,8 @@ The first development release. This release is the project foundation
 - `f64` does not implement `Field` or `ExactScalar`. Exact and approximate
   arithmetic stay separate.
 
-[Unreleased]: https://github.com/sobhanmohammadi-dev/tusi/compare/v0.3.1...HEAD
+[Unreleased]: https://github.com/sobhanmohammadi-dev/tusi/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.4.0
 [0.3.1]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.3.1
 [0.3.0]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.3.0
 [0.2.0]: https://github.com/sobhanmohammadi-dev/tusi/releases/tag/v0.2.0

@@ -1,0 +1,17 @@
+external symbolic benchmark, python 3.12.3
+
+sympy 1.14.0 (python 3.12.3)
+sympy::parse                                 2000 iterations      1406306007 ns total    703153.0 ns/op  checksum=0
+sympy::differentiate                          500 iterations       249826757 ns total    499653.5 ns/op  checksum=0
+sympy::simplify                               200 iterations      3285436176 ns total  16427180.9 ns/op  checksum=0
+sympy::integrate                              200 iterations      2324023409 ns total  11620117.0 ns/op  checksum=0
+sympy::expand                                 300 iterations       679966438 ns total   2266554.8 ns/op  checksum=0
+sympy::poly_gcd                               300 iterations        74121468 ns total    247071.6 ns/op  checksum=0
+sympy::solve_quadratic                        300 iterations       569947587 ns total   1899825.3 ns/op  checksum=0
+
+symengine 0.16.0 (python 3.12.3)
+symengine::parse                             2000 iterations        21986179 ns total     10993.1 ns/op  checksum=0
+symengine::differentiate                      500 iterations         5650074 ns total     11300.1 ns/op  checksum=0
+symengine::expand                             300 iterations        45723399 ns total    152411.3 ns/op  checksum=0
+symengine::simplify, integrate, poly_gcd, solve_quadratic: not exposed by symengine 0.16
+
